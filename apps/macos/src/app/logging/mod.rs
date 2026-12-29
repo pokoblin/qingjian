@@ -1,4 +1,5 @@
-//! 输入法进程没有终端，日志只写文件：`~/Library/Logs/Qingjian/qingjian.log.<日期>`。
+//! 输入法进程没有终端，日志只写文件：`~/Library/Logs/Qingjian/qingjian.log.<日期>`；
+//! `[general] log_level` 是 off（缺省）时不写，目录与文件都不建。
 //!
 //! 按天分文件，只留最近 [`KEEP_DAYS`] 天；文件被用户删掉后下一条日志会重新建（`tracing_appender::rolling`
 //! 一直握着旧文件描述符，删掉后日志会写进已经不在目录里的 inode，看起来就是「日志文件始终不出现」）。
@@ -30,16 +31,15 @@ static FILTER: OnceLock<reload::Handle<EnvFilter, Registry>> = OnceLock::new();
 /// 环境变量 `RUST_LOG` 给了过滤器就以它为准，配置里的级别不再生效（开发时用）。
 static ENV_OVERRIDE: AtomicBool = AtomicBool::new(false);
 
-/// 返回的 guard 要活到进程结束，否则文件日志会丢尾巴。启动时按 info 记，配置加载后再按配置切。
+/// 返回的 guard 要活到进程结束，否则文件日志会丢尾巴。启动时不写，配置加载后再按配置切。
 pub fn init() -> Option<WorkerGuard> {
     let dir = log_dir()?;
-    std::fs::create_dir_all(&dir).ok()?;
     prune(&dir, jiff::ZonedDateTime::now().date());
     let (writer, guard) = tracing_appender::non_blocking(MaskingWriter::new(LogFile::new(dir)));
     let from_env = EnvFilter::try_from_default_env().ok();
     ENV_OVERRIDE.store(from_env.is_some(), Ordering::Relaxed);
     let (filter, handle) =
-        reload::Layer::new(from_env.unwrap_or_else(|| filter_for(LogLevel::Info)));
+        reload::Layer::new(from_env.unwrap_or_else(|| filter_for(LogLevel::Off)));
     tracing_subscriber::registry()
         .with(filter)
         .with(
@@ -67,6 +67,7 @@ pub fn set_level(level: LogLevel) {
 /// 各级别的过滤器：debug 下网络库仍只记 info，否则一次云联想刷几十行。
 fn filter_for(level: LogLevel) -> EnvFilter {
     match level {
+        LogLevel::Off => EnvFilter::new("off"),
         LogLevel::Info => EnvFilter::new("info"),
         LogLevel::Debug => {
             EnvFilter::new("debug,hyper=info,hyper_util=info,reqwest=info,h2=info,rustls=info")
@@ -83,6 +84,10 @@ pub fn log_dir() -> Option<PathBuf> {
 /// 与 Windows 设置程序的「打包日志到桌面」对应；密钥在 `.env` 里，不进包。
 pub fn export_logs() -> Result<PathBuf, String> {
     let dir = log_dir().ok_or("找不到日志目录")?;
+    // 没开过运行日志时目录不存在
+    if !dir.exists() {
+        return Err("没有可打包的日志，先在「高级」页打开运行日志".to_owned());
+    }
     let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)
         .map_err(|error| format!("读不到日志目录：{error}"))?
         .filter_map(|entry| entry.ok().map(|entry| entry.path()))

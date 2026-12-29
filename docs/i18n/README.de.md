@@ -61,7 +61,7 @@ Qingjian ist bisher in keinem Paketmanager veröffentlicht.
 ## Daten und Datenschutz
 
 - **Kein Konto, keine Telemetrie, keine eigenen Server.**
-- Pinyin-Umwandlung, Wörterbuch, lokale Modelle und das Lernen Ihrer Gewohnheiten laufen auf Ihrem Gerät; Eingabemenge und Vokabelaufzeichnungen bleiben ebenfalls auf diesem Rechner. Das Eingabeprotokoll lässt sich in den Einstellungen ausschalten oder leeren.
+- Pinyin-Umwandlung, Wörterbuch, lokale Modelle und das Lernen Ihrer Gewohnheiten laufen auf Ihrem Gerät; Eingabemenge und Vokabelaufzeichnungen bleiben ebenfalls auf diesem Rechner.
 - Die Update-Prüfung fragt die Versionsliste bei der Website ab und lässt sich in den Einstellungen ausschalten.
 - **KI-Dienste sind standardmäßig aus.** Wenn Sie sie einschalten, sendet Qingjian Ihre aktuelle Eingabe und den umgebenden Text direkt an den Anbieter, den Sie selbst eingerichtet haben – nie über Qingjian; aus Passwortfeldern wird nie etwas gesendet.
 

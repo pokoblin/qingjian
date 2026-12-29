@@ -12,9 +12,7 @@ mod display;
 mod error;
 mod eval;
 mod logging;
-mod mine;
 mod repl;
-mod replay;
 mod rescoring;
 mod shot;
 mod tuning;
@@ -92,10 +90,6 @@ fn run() -> Result<(), CliError> {
         }
         return Ok(());
     }
-    if let Some(path) = &args.mine_log {
-        mine::run(&args, path)?;
-        return Ok(());
-    }
     if args.check_user_words {
         userwords::run(&args, &mut engine)?;
         return Ok(());
@@ -106,36 +100,6 @@ fn run() -> Result<(), CliError> {
     }
     if let Some(path) = &args.import_words {
         wordlist::run(&args, path)?;
-        return Ok(());
-    }
-    if let Some(path) = &args.replay {
-        // 日志里形码那些行也要能重放：回放按每条的方案切引擎，所以它自己得留一份码表
-        // （`build_engine` 那份的所有权已经交给引擎了）
-        let code = args.code.as_deref().map(load_code_scheme).transpose()?;
-        let shuangpin = load_shuangpin_scheme(&args)?;
-        let mut reranker = args
-            .zhiyi
-            .as_deref()
-            .map(|dir| {
-                zhiyi::Reranker::load(
-                    dir,
-                    args.zhiyi_top,
-                    (args.zhiyi_lm_weight, args.zhiyi_rank_weight),
-                )
-            })
-            .transpose()?;
-        let report = replay::run(
-            &mut engine,
-            path,
-            args.misses,
-            code,
-            shuangpin,
-            reranker.as_mut(),
-        )?;
-        print!("{report}");
-        if let Some(reranker) = &reranker {
-            println!("{}", reranker.summary());
-        }
         return Ok(());
     }
     if let Some(model) = &args.eval_generate {
@@ -175,7 +139,7 @@ fn run() -> Result<(), CliError> {
         return Ok(());
     }
     if let Some(out) = &args.png {
-        // 出图走输入法的查询路径：知意与 macOS 壳一样接在引擎的选词重排上（回放与评测另用 `zhiyi::Reranker`）
+        // 出图走输入法的查询路径：知意与 macOS 壳一样接在引擎的选词重排上（整句评测另用 `zhiyi::Reranker`）
         if let Some(dir) = &args.zhiyi {
             let started = Instant::now();
             let scorer = qingjian_neural::zhiyi::ChoiceScorer::load(dir)?;
@@ -310,7 +274,7 @@ fn build_engine(args: &Args) -> Result<Engine, CliError> {
     if misreadings.is_file() {
         engine.load_misreadings(misreadings);
     }
-    // 回放按日志逐键重喂：日志里选词之后的退格删的是字母，不是撤回选择
+    // 命令行里选一次就上屏打印，不留在组句里等后续
     engine.set_hold_selections(false);
     let general = args
         .general_dict
@@ -574,7 +538,7 @@ fn build_engine(args: &Args) -> Result<Engine, CliError> {
             tables.push(Arc::new(table));
         }
         engine.set_aux_codes(tables);
-        // CLI 没有配置开关：给了码表即开辅码（缺省关），replay 统计不哑
+        // CLI 没有配置开关：给了码表即开辅码（缺省关）
         engine.set_aux_enabled(true);
     }
     if config.predict.enabled {

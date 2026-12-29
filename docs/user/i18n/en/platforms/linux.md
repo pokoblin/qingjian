@@ -134,7 +134,7 @@ Closing the terminal you started Qingjian from stops Qingjian; after your next l
 - **Digits**: when the current page has no matching candidate, the digit is appended to the pinyin, and `hao6` followed by Enter is output as typed.
 - **Direct English input**: once in it, digits and punctuation keep being appended, and ending with a space keeps the space (`gpt-6` then Space gives `gpt-6 `).
 - **Sentence completion** is shown in the hint line below the candidate panel; press `Tab` to accept it.
-- **Private input**: you can type in input fields Fcitx5 recognizes as private, but nothing is recorded, learned or sent; password fields are handed straight back to the app. This relies on apps marking fields correctly, and GTK4 apps' private hints currently don't come through. Fcitx4 only recognizes the password-field mark, not other private fields; if you don't want records kept, turn off learning and the input log, see [Editing the configuration file](../advanced/config-file.md#Linux).
+- **Private input**: you can type in input fields Fcitx5 recognizes as private, but nothing is recorded, learned or sent; password fields are handed straight back to the app. This relies on apps marking fields correctly, and GTK4 apps' private hints currently don't come through. Fcitx4 only recognizes the password-field mark, not other private fields; if you don't want records kept, turn off learning, see [Editing the configuration file](../advanced/config-file.md#Linux).
 - **Not yet supported**: auxiliary code and key/root hints, the symbol panel, extra paging keys and highlight keys, the punctuation shortcut, automatic spacing between Chinese and Latin text, toned pinyin.
 
 ## Wubi and custom schemes
@@ -157,7 +157,7 @@ mkdir -p "$log_dir"
 fcitx5 -r -d >> "$log_dir/fcitx5.log" 2>&1
 ```
 
-Test again and note the approximate time of the problem. Qingjian's new diagnostic entries start with `Qingjian` and record only timing, connection state, and focus or reset reasons, not individual keys, codes, candidates, selected text, or committed text. These diagnostics are independent of the input-log setting. Include the diagnostic entries near that time when reporting the problem; there is no need to share personal dictionaries or input records.
+Test again and note the approximate time of the problem. Qingjian's new diagnostic entries start with `Qingjian` and record only timing, connection state, and focus or reset reasons, not individual keys, codes, candidates, selected text, or committed text. These diagnostics are independent of the 运行日志 (Run log) setting. Include the diagnostic entries near that time when reporting the problem; there is no need to share personal dictionaries or input records.
 
 ## Updating and uninstalling
 

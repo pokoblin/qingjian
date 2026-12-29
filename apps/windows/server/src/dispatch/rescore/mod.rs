@@ -102,19 +102,14 @@ impl Router {
             Loaded::Pending => {}
             Loaded::Done(result) => {
                 match result {
-                    Ok(loaded) => {
-                        match loaded {
-                            LoadedModel::Sentence(scorer) => {
-                                self.engine.set_async_sentence_scorer(Some(scorer));
-                            }
-                            LoadedModel::Choice(model) => {
-                                self.engine.set_choice_model(Some(model));
-                            }
+                    Ok(loaded) => match loaded {
+                        LoadedModel::Sentence(scorer) => {
+                            self.engine.set_async_sentence_scorer(Some(scorer));
                         }
-                        // 模型上线了：日志里补一条会话信息，之后的条目知道重排开着
-                        self.engine
-                            .log_session(env!("CARGO_PKG_VERSION"), "windows");
-                    }
+                        LoadedModel::Choice(model) => {
+                            self.engine.set_choice_model(Some(model));
+                        }
+                    },
                     Err(error) => tracing::warn!(%error, "本地模型加载失败，不重排"),
                 }
                 self.model_loader = None;

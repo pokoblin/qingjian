@@ -186,8 +186,7 @@ pub fn run(config: Option<&Path>, directory: &Path) -> Result<(), Box<dyn std::e
     )));
 
     click(&mut runner, Key::ROOT.child("nav").child(PageId::Advanced))?;
-    click(&mut runner, Key::ROOT.child("clear-input-log"))?;
-    shot(&mut runner, "高级：点一下清空，按钮变成确认")?;
+    shot(&mut runner, "高级")?;
 
     click(&mut runner, Key::ROOT.child("search"))?;
     runner.handle(&Event::Text(TextInput::Insert("模糊".to_owned())));

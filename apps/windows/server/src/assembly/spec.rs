@@ -57,9 +57,6 @@ pub struct AssemblySpec {
 
     /// 用户数据（`%APPDATA%\Qingjian` 与 `%LOCALAPPDATA%\Qingjian`，分类见 `UserDirs`）；没有就都只在内存。
     pub user: Option<UserDirs>,
-
-    /// 是否写输入日志（`[general] input_log`）。
-    pub input_log: bool,
 }
 
 impl AssemblySpec {
@@ -82,7 +79,6 @@ impl AssemblySpec {
             bundled_schemes_dir: None,
             aux_code: AuxCodeConfig::default(),
             user: None,
-            input_log: false,
         }
     }
 }

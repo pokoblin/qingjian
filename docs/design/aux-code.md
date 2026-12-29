@@ -128,9 +128,9 @@ v1 只支持**全拼 + 辅码**、**双拼 + 辅码**。简拼 + 辅码、整句
 ## 测试与评测
 
 - **Core 单测**：码段解析与消歧（`x;` = xing、再 `;` 才进辅码）、逐键即筛、无码词隐藏、码段删空两态（缺省停在辅码态、`aux_code_keep_empty = false` 回拼音态）、码表 `columns` / `import_tables` / 「有词无码」三类边界。
-- **学习闭环**：辅码态选词后，同输入串（纯拼音）首选命中——用 `apps/cli --replay` 在现有输入日志上验。
+- **学习闭环**：辅码态选词后，同输入串（纯拼音）首选命中——用 `qingjian-core` 的学习测试验。
 - **评测**：导入时报告「多少词有码 / 无码」，用码表覆盖率与 `--eval-text` 的整句命中率当两把尺子。
-- 排序、整句、纠错的改动一律先跑 `--replay` 与 `--eval-text`（仓库既有规矩）。
+- 排序、整句、纠错的改动一律先跑 `--eval-text`（仓库既有规矩）。
 - **Windows**：本机只 `cargo check --target x86_64-pc-windows-gnu`；真编译与真机测试在 Windows 机器上做（Server + TSF DLL + 设置程序）。
 - **macOS**：IMK 不能 `cargo run` 验证，要 `apps/macos/scripts/bundle.sh --install` 装到本机；`osascript` 往 TextEdit 发按键读回文本可做端到端。
 
@@ -152,7 +152,7 @@ v1 只支持**全拼 + 辅码**、**双拼 + 辅码**。简拼 + 辅码、整句
 
 | 步 | 范围 | 验证方式 |
 |---|---|---|
-| 1 | **Core**：码表解析、独立码索引、码段与两段式查询（单独一个 PR，不碰壳） | `cargo test -p qingjian-core` / `-p qingjian-dictionary`、`apps/cli` 手测、`--replay` |
+| 1 | **Core**：码表解析、独立码索引、码段与两段式查询（单独一个 PR，不碰壳） | `cargo test -p qingjian-core` / `-p qingjian-dictionary`、`apps/cli` 手测、`--eval-text` |
 | 2 | **Windows 壳**：Server / TSF 的 preedit 分段与候选绘制、`apps/windows/settings`（WinUI 3）的「辅码」页 | Windows 机器上 `cargo check --target x86_64-pc-windows-gnu` + 真机部署（Server + DLL + 设置程序） |
 | 3 | **macOS 壳**：IMK 的 marked text 分段、候选窗绘制、偏好设置页 | macOS 机器上 `bundle.sh --install` + 真机输入验证 |
 

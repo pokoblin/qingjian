@@ -1,7 +1,6 @@
 //! 退格撤回：删掉的上屏重打成别的词时，把那次记的学习退回去。
 
 use crate::correction::edit_distance;
-use crate::engine::input_log::{InputLogEntry, InputLogger};
 use crate::engine::learning::Learner;
 use crate::engine::{EXPLICIT_TRANSITION_WEIGHT, Engine};
 use crate::sentence;
@@ -55,11 +54,6 @@ impl Engine {
                     .take(last.text.chars().count().saturating_sub(suffix_chars))
                     .collect();
                 tracing::debug!(wrong = %suffix, chosen = %text, "correcting a partially deleted phrase");
-                self.logger.record(InputLogEntry::Retract {
-                    of: last.log_id,
-                    text: suffix.clone(),
-                    chosen: text.to_owned(),
-                });
                 self.unrecord_commit(&last);
                 let previous = sentence::segment_text(&prefix, &*self.language_model)
                     .and_then(|clauses| clauses.last().and_then(|words| words.last()).cloned())
@@ -88,19 +82,6 @@ impl Engine {
                         && !is_retyped(&c.input, input)
                         && self.keys_spell(&c.input, syllables)))
         }) else {
-            // 删掉的那次拼音与这次相近但不同（wode 删了重打 wodi）：重打了键，记进输入日志给敲错纠正当样本；学习不动
-            if let Some(erased) = self
-                .recent_commits
-                .iter()
-                .rev()
-                .find(|c| c.is_erased() && is_retyped(&c.input, input))
-            {
-                self.logger.record(InputLogEntry::Retype {
-                    before: erased.input.clone(),
-                    after: input.to_owned(),
-                    of: erased.log_id,
-                });
-            }
             self.recent_commits.retain(|c| !c.is_erased());
             return;
         };
@@ -109,11 +90,6 @@ impl Engine {
             return;
         }
         tracing::debug!(retracted = %last.text, chosen = %text, "retracting learning from previous commit");
-        self.logger.record(InputLogEntry::Retract {
-            of: last.log_id,
-            text: last.text.clone(),
-            chosen: text.to_owned(),
-        });
         self.unrecord_commit(&last);
     }
 

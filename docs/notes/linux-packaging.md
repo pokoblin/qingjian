@@ -64,7 +64,7 @@ KDE Plasma（Wayland）上输入法由 KWin 拉起，默认是 fcitx5：「系�
 
 - IBus：「设置 → 键盘 → 输入源」添加「青简」（GNOME），或 `ibus engine qingjian`。
 - fcitx5：`fcitx5-configtool` 里取消「仅显示当前语言」，添加「青简」。
-- 配置：`~/.config/qingjian/config.toml`，保存后约一秒内生效（`preedit` 与 `input_log` 两项要重启 Server）。
+- 配置：`~/.config/qingjian/config.toml`，保存后约一秒内生效（`preedit` 与 `log_level` 两项要重启 Server）。
 - 自检（不经过输入法框架，直接问 Server）：`qingjian-linux-ibus --check nihao`。
 - Server 状态与日志：`systemctl --user status qingjian-server`、`journalctl --user -u qingjian-server`。
 

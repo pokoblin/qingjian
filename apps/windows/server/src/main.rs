@@ -88,18 +88,17 @@ fn log_dir() -> Option<PathBuf> {
     Some(dir)
 }
 
-/// 级别按 `[general] log_level`（`RUST_LOG` 可覆盖），同时写 stderr 与按天滚动的文件（留 7 天）。
+/// 级别按 `[general] log_level`（`RUST_LOG` 可覆盖）；缺省 off，目录与文件都不建。开着时同时写 stderr 与按天滚动的文件（留 7 天）。
 /// 返回的 guard 要活到进程结束，否则缓冲的日志不落盘。
 fn init_logging(config: &Config) -> Option<tracing_appender::non_blocking::WorkerGuard> {
     use tracing_subscriber::fmt::writer::MakeWriterExt;
-    let level = if config.general.log_level == LogLevel::Debug {
-        "debug"
-    } else {
-        "info"
-    };
+    let level = config.general.log_level;
     let filter = tracing_subscriber::EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(level));
-    match log_dir() {
+        .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(level.key()));
+    match Some(level)
+        .filter(|level| *level != LogLevel::Off)
+        .and_then(|_| log_dir())
+    {
         Some(dir) => {
             let appender = tracing_appender::rolling::RollingFileAppender::builder()
                 .rotation(tracing_appender::rolling::Rotation::DAILY)
@@ -227,7 +226,6 @@ fn main() -> ExitCode {
         bundled_schemes_dir: dispatch::find_bundled_schemes(&root),
         aux_code: config.aux_code.clone(),
         user: user.clone(),
-        input_log: config.general.input_log,
         ..AssemblySpec::new(&dict)
     };
     let mut engine = match assemble_with_fallback(spec, &root) {
@@ -291,7 +289,6 @@ fn main() -> ExitCode {
     engine.set_shuangpin_abbreviation(config.general.shuangpin_abbreviation);
     engine.set_hold_selections(config.general.hold_selections);
     engine.set_context_memory(config.model.context_memory_seconds);
-    engine.log_session(env!("CARGO_PKG_VERSION"), "windows");
     let usage_path = user
         .as_ref()
         .map(|user| user.records().join(qingjian_predict::API_USAGE_FILE));
@@ -376,6 +373,10 @@ fn main() -> ExitCode {
         tracing::info!(mb, "process working set");
     }
 
+    #[cfg(windows)]
+    if config.general.log_level != LogLevel::Off {
+        grant_appcontainer_log_access();
+    }
     let code = serve(router);
     tracing::info!(pid = std::process::id(), ?code, "Server process stopped");
     code
@@ -426,7 +427,6 @@ fn serve(mut router: Router) -> ExitCode {
     use qingjian_platform::pipe::{LEGACY_PIPE_NAME, UserSid, pipe_name};
     use qingjian_windows_server::ipc::{Work, pipe};
     use qingjian_windows_server::ui::UiHandle;
-    grant_appcontainer_log_access();
     // 工人循环的活：各连接的消息 + 状态条、候选窗、符号面板上的操作（UI 线程投进来）。
     let (work_tx, work_rx) = std::sync::mpsc::channel::<Work>();
     let status_events = work_tx.clone();

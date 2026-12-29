@@ -124,9 +124,6 @@ impl Host {
                 }
                 self.model_loader = None;
                 self.rescore.stop_watching();
-                // 模型上线了：日志里补一条会话信息，之后的条目知道重排开着
-                let version = self.version.clone();
-                self.engine.log_session(&version, "macos");
                 self.rescore_current_round();
             }
             Ok(Err(error)) => {

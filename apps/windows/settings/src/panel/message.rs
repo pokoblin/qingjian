@@ -123,7 +123,6 @@ pub(crate) enum Message {
 
     // 高级页
     VerboseLog(bool),
-    InputLog(bool),
     /// 学习输入习惯开关。
     Learning(bool),
     OpenConfigFile,
@@ -131,7 +130,6 @@ pub(crate) enum Message {
     OpenLogDir,
     /// 日志目录 + config.toml 打成 zip 放桌面。
     ExportLogs,
-    ClearInputLog,
 
     // 关于页
     OpenWebsite,

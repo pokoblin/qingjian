@@ -9,7 +9,6 @@ pub(crate) enum Finished {
     Scored {
         request: ChoiceRequest,
         logits: Vec<f32>,
-        ms: u64,
     },
 
     /// 按音节出的字分布，按请求的缓存键；`None` 是模型出不了。

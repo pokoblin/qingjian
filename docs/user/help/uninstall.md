@@ -18,7 +18,7 @@ description: 卸载青简、连同学习数据一起删除，或只清除一部�
 /Library/Input\ Methods/Qingjian.app/Contents/Resources/uninstall.sh --purge
 ```
 
-这会删除青简数据文件夹中的全部内容，包括导入的词库、学习到的词、生词本、输入日志、设置与密钥。
+这会删除青简数据文件夹中的全部内容，包括导入的词库、学习到的词、生词本、设置与密钥。
 
 ## Windows
 
@@ -35,7 +35,6 @@ Linux 见 [Linux](../platforms/linux.md#更新与卸载)。Android 在系统设�
 
 ## 只清除一部分
 
-- 只清除输入日志：「设置 → 高级 → 清空输入日志」。
 - 清空某门语言的生词本：「设置 → 生词本 → 清空」。
 - 删除某个学到的词：打拼音时右键那个候选，选「删除」，见 [输入习惯](../personalize/habits.md#候选右键菜单)。
 - 移除导入的词库：「设置 → 词库」里的「移除」只把文件挪到数据文件夹的 `custom/dicts/removed/`（下载的是 `downloads/dicts/removed/`）里，需彻底删除时自行删除该文件夹。

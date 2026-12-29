@@ -201,7 +201,6 @@ impl Router {
             {
                 if target != current {
                     self.navigated = true;
-                    self.engine.note_page_turn();
                 }
                 self.highlight = index;
                 break;

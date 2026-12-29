@@ -1,7 +1,7 @@
 //! 把剪贴板内容当成 v 模式的参数：用户**手打** `cb` 才读，不猜、不自动补。
 //!
 //! 一个关键字管所有子模式：`vstat;cb`、`vcol;cb`、`vbit;cb`、`vtrans;sort;cb`、`vbase;16;cb`
-//! 都走这里——判定在 [`substitute`]，各子模式自己的解析一行都不用改。剪贴板内容不进日志。
+//! 都走这里——判定在 [`substitute`]，各子模式自己的解析一行都不用改。
 
 /// 用户打的字：参数位置上出现它（不分大小写），换成剪贴板内容。
 pub const KEYWORD: &str = "cb";
@@ -36,10 +36,7 @@ fn is_keyword(part: &str) -> bool {
 }
 
 /// 这一段参数里有没有要求用剪贴板（只看用户打的字，不读剪贴板）。
-///
-/// 输入日志要靠它判断「这次上屏的内容是剪贴板带来的，不是用户打的」，所以单独拆出来：
-/// 判定口径必须和 [`substitute`] 一致，改一处就够。
-pub fn requested(args: &str) -> bool {
+fn requested(args: &str) -> bool {
     args.split([';', '；']).any(|part| is_keyword(part.trim()))
 }
 

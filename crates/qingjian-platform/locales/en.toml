@@ -50,6 +50,7 @@ vertical = "Vertical"
 horizontal = "Horizontal"
 
 [log_level]
+off = "Off"
 info = "Brief (info)"
 debug = "Detailed (debug)"
 

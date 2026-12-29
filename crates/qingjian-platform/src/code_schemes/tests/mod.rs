@@ -110,7 +110,7 @@ fn the_old_user_wubi_table_still_wins_over_the_bundled_one() {
 }
 
 #[test]
-fn loading_carries_the_rules_and_the_log_key() {
+fn loading_carries_the_rules_and_the_engine_key() {
     let root = scratch("load");
     let user = root.join("user");
     write(

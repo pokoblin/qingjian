@@ -52,7 +52,6 @@ At the top:
 | `usage.tsv` | Daily typing statistics from before 0.2.2; read only, no longer written | No |
 | `panel-usage.tsv` | How often each item in the symbol panel was used | No |
 | `api-usage.json`, `api-usage-hourly.tsv` | AI service request counts and tokens — numbers only | No |
-| `input-log.jsonl` | The input log; see [Privacy](../help/privacy.md#Input-log) | Keystrokes and committed text |
 
 `custom/`: what you've imported or made yourself.
 
@@ -103,7 +102,7 @@ To start your typing habits over, click 全部清空… (Clear All…) under 设
 - **Linux**: `~/.local/state/qingjian/logs` (under `XDG_STATE_HOME` if that's set).
 
 打开日志目录 (Open log folder) under 设置 → 高级 → 日志文件 (Settings → Advanced → Log files) opens it directly; 打包到桌面 (Bundle to desktop) packs the logs together with your settings (keys scrubbed) into a zip to attach to a report; see [Reporting problems](../help/feedback.md).
-One file per day, kept for 7 days. What you type isn't recorded by default, only counts such as which app you're typing in, how many keys each composition took and how many characters were committed, plus how many milliseconds each stage took when a key was slow to process; only with 详细日志 (Verbose logging) on is each keystroke recorded.
+Nothing is written by default; logs appear once you turn on 运行日志 (Run log) under 设置 → 高级 (Settings → Advanced), one file per day, kept for 7 days. On Windows and Linux, restart Qingjian after changing it. 简略 (Brief) doesn't record what you type, only counts such as which app you're typing in, how many keys each composition took and how many characters were committed, plus how many milliseconds each stage took when a key was slow to process; only 详细 (Verbose) records each keystroke.
 
 ## Using your own local sentence model
 

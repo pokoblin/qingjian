@@ -1,8 +1,8 @@
-//! 私密输入：不学、不记、不发云端；离开后恢复。
+//! 私密输入：不学、不发云端；离开后恢复。
 
 use super::{
     CountingLearner, EchoPredictor, FixedTranslator, LearningTranslator, MemoryFiller,
-    MemoryLogger, MemoryVocabulary, engine,
+    MemoryVocabulary, engine,
 };
 use crate::Language;
 use crate::{CandidateKind, Engine, EngineSession};
@@ -23,15 +23,10 @@ fn pick(engine: &mut Engine, input: &str, text: &str) {
 }
 
 #[test]
-fn private_input_learns_nothing_and_logs_nothing() {
-    let log = Arc::new(Mutex::new(Vec::new()));
-    let mut engine = engine()
-        .with_learner(Box::new(CountingLearner(HashMap::new())))
-        .with_input_logger(Box::new(MemoryLogger(log.clone())));
+fn private_input_learns_nothing() {
+    let mut engine = engine().with_learner(Box::new(CountingLearner(HashMap::new())));
     pick(&mut engine, "kaifa", "开放");
     assert_eq!(engine.learner().weight("开放"), 1);
-    let logged_before = log.lock().unwrap().len();
-    assert!(logged_before > 0);
     let order = |engine: &mut Engine| -> Vec<String> {
         engine.set_input("kaifa");
         let items = engine.query().unwrap().candidates.items;
@@ -52,12 +47,10 @@ fn private_input_learns_nothing_and_logs_nothing() {
     assert_eq!(engine.learner().weight("开发"), 0);
     assert_eq!(engine.learner().weight("先"), 0);
     assert_eq!(engine.learner().weight("开放"), 1);
-    assert_eq!(log.lock().unwrap().len(), logged_before);
 
     engine.set_private(false);
     pick(&mut engine, "kaifa", "开发");
     assert_eq!(engine.learner().weight("开发"), 1);
-    assert!(log.lock().unwrap().len() > logged_before);
 }
 
 #[test]
@@ -168,7 +161,6 @@ fn explicit_discard_removes_private_history_and_saved_input_state() {
     engine.set_private(false);
     assert!(engine.history().is_empty());
     assert!(engine.composition().is_empty());
-    assert!(engine.passthrough_pending.is_empty());
     assert!(engine.recent_commits.is_empty());
     assert!(engine.chain.previous().is_none());
     assert!(engine.chain.buffer_key().is_empty());

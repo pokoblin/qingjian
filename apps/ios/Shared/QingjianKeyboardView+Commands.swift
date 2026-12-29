@@ -82,13 +82,10 @@ extension QingjianKeyboardView {
                     index = nextIndex - 1
                     committed = true
                     hideBanner()
-                    if !currentInputContext.privateInput {
-                        if DiagnosticsLog.isVerbose {
-                            DiagnosticsLog.verbose("cmd commit='\(text)' len=\(text.count) prevPre='\(lastMarkedPreedit)'", isPrivate: false)
-                        } else if !lastMarkedPreedit.isEmpty {
-                            DiagnosticsLog.info("commit chars=\(text.count) pre_len=\(lastMarkedPreedit.count)")
-                        }
-                    }
+                    DiagnosticsLog.verbose(
+                        "cmd commit='\(text)' len=\(text.count) prevPre='\(lastMarkedPreedit)'",
+                        isPrivate: currentInputContext.privateInput
+                    )
                     let usedMarked = commitTextToDelegate(text)
                     committedViaMarked = committedViaMarked || usedMarked
                     if trailingPairBack > 0 {

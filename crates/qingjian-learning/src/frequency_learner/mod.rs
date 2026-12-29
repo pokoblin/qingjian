@@ -96,7 +96,7 @@ pub struct FrequencyLearner {
     /// 词 → 用户选择次数（带最近使用日）。
     counts: HashMap<String, Decay>,
 
-    /// 衰减半衰期（天）；0 为不衰减。缺省 [`DEFAULT_HALF_LIFE_DAYS`]，回放调参可改。
+    /// 衰减半衰期（天）；0 为不衰减。缺省 [`DEFAULT_HALF_LIFE_DAYS`]，评测调参可改。
     half_life_days: f64,
 
     /// 今天的 unix 天数。读路径（`weight` 等）是 `&self`，不能每次查时钟——写路径刷新它，读路径用缓存值，
@@ -267,7 +267,7 @@ impl FrequencyLearner {
         entry.effective(self.today.get(), half_life)
     }
 
-    /// 衰减半衰期（天）；0 为不衰减。回放调参用（`--tune decay-days=`）。
+    /// 衰减半衰期（天）；0 为不衰减。评测调参用（`--tune decay-days=`）。
     pub fn set_half_life_days(&mut self, days: f64) {
         self.half_life_days = days;
         self.tick();

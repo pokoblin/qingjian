@@ -23,7 +23,6 @@ mod extras;
 mod follow_up;
 mod gloss;
 mod held;
-mod input_log;
 mod key_hint;
 mod keys;
 mod learning;
@@ -49,7 +48,6 @@ mod voice;
 
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::time::Instant;
 
 use qingjian_dictionary::{AuxCodeLookup, Dictionary, WordList};
 
@@ -75,10 +73,6 @@ pub use constants::{
     EXPLICIT_TRANSITION_WEIGHT, NEURAL_MARGIN, NEURAL_WEIGHT, RESCORE_CONTEXT_CHARS,
 };
 pub use gloss::{FilledGloss, GlossFiller, NoGlossFiller};
-pub use input_log::{
-    ChoiceNote, CommitEntry, INPUT_LOG_VERSION, InputLogEntry, InputLogger, InputSource,
-    LOGGED_CANDIDATES, NoInputLogger,
-};
 pub use learning::{Forgotten, Learner, NoLearner, SkippedDelta};
 pub use marked::{AuxSegment, MarkedKind, MarkedSegment};
 pub use mode_keys::{ModeKeys, QUESTION_PREFIX};
@@ -285,13 +279,13 @@ pub struct Engine {
     /// 重打分给模型看的前文长度（本会话最近上屏的字符数），0 为不给前文。
     neural_context: usize,
 
-    /// 个人 n-gram 与静态模型插值的参数；只有回放调参会改（`set_interpolation`），壳用缺省值。
+    /// 个人 n-gram 与静态模型插值的参数；只有评测调参会改（`set_interpolation`），壳用缺省值。
     interpolation: Interpolation,
 
-    /// 整句转换的搜索规模；同上，只有回放调参会改（`set_search_limits`）。见 [`sentence::SearchLimits`]。
+    /// 整句转换的搜索规模；同上，只有评测调参会改（`set_search_limits`）。见 [`sentence::SearchLimits`]。
     search_limits: sentence::SearchLimits,
 
-    /// 敲错纠正的代价；同上，只有回放调参会改（`set_typo_costs`）。
+    /// 敲错纠正的代价；同上，只有评测调参会改（`set_typo_costs`）。
     typo_costs: TypoCosts,
 
     /// 最近几次上屏各记了哪些学习、之后退格了几个字；用户把它们删掉重选时把学习退回去（见 [`Self::note_backspace`]）。
@@ -304,20 +298,11 @@ pub struct Engine {
     /// 本次 commit 里记下的词转移，commit 结束时搬进 `last_commit`。
     recording: Vec<Transition>,
 
-    /// 输入日志的落盘方；缺省不记，私密输入期间一律不记（[`input_log::MutedLogger`]）。
-    logger: input_log::MutedLogger,
-
-    /// 私密输入中（见 [`Self::set_private`]）：不学、不记、不发云端。
+    /// 私密输入中（见 [`Self::set_private`]）：不学、不发云端。
     private: bool,
 
-    /// 输入日志条目的序号。
-    log_sequence: u64,
-
-    /// 最近一次查询的候选顺序是否经过神经重排（`rescore_paths` 置位，`query` 开头清零），写进输入日志。
-    last_rescored: std::cell::Cell<bool>,
-
-    /// 最近一次查询里选词模型排过这页的记录（`rerank_choices` 写，`query` 开头清零），写进输入日志。
-    last_choice: std::cell::Cell<Option<input_log::ChoiceNote>>,
+    /// 记了学习的上屏的序号，撤销与「留在组句里」靠它认出是哪一次。
+    commit_sequence: u64,
 
     /// 最近一次查询里选词模型给各候选的分（`rerank_choices` 写，`query` 开头清空），给评测看。
     last_choice_scores: std::cell::RefCell<Vec<choice::ChoiceScore>>,
@@ -325,23 +310,11 @@ pub struct Engine {
     /// 这次查询里敲错边读出、当备选插进来的整句（[`Engine::plain_sentence`]）：选词重排不拿它们比。
     corrected_alternates: std::cell::RefCell<Vec<String>>,
 
-    /// 这段组句里第一次退格前的缓冲区：上屏时与最终键串不同就记一条 `retype`。
-    retype_snapshot: Option<String>,
-
     /// 前面选好、还没交给应用的词（见 `held` 模块）。
     held: Vec<held::HeldSelection>,
 
     /// 选词后剩下拼音时先不上屏（[`Self::set_hold_selections`]，缺省开）。
     hold_selections: bool,
-
-    /// 组句外直通给应用的字符，攒到下一次上屏或上文断开时写成一条 `passthrough`。
-    passthrough_pending: String,
-
-    /// 这段组句翻了几页候选。
-    page_turns: u32,
-
-    /// 这段组句第一键的时刻（算首键到上屏的毫秒）。
-    composition_started: Option<Instant>,
 
     /// 上一记退格是不是正好把组句删空了：下一记如果是自动重复就吞掉，
     /// 别让它接着删应用里已经上屏的字。
@@ -359,11 +332,8 @@ pub struct Engine {
     /// 输入统计用的键数与打字时长。
     typing: statistics::Typing,
 
-    /// 正在输入的应用标识，壳在焦点变化时给；写进输入日志。
+    /// 正在输入的应用标识，壳在焦点变化时给。
     application: Option<String>,
-
-    /// 上次记 `break` 之后有没有上屏过：没有就不再记，免得失焦一次记一条。
-    committed_since_break: bool,
 
     /// 输入统计的累计方（打了多少字）；缺省不记。
     meter: Box<dyn UsageMeter>,
@@ -387,7 +357,7 @@ pub struct Engine {
     /// 上屏过带译词的词、等那句话写完当例句。
     examples: vocabulary::ExampleCollector,
 
-    /// 上一次查询的摘要，上屏时写进输入日志。
+    /// 上一次查询的摘要，上屏时对照。
     last_query: std::cell::RefCell<Option<query::QuerySnapshot>>,
 
     /// 这段组句生成过的 UUID / 时间戳：(关键字, 各写法)。壳每次刷新都重查候选，同一段组句里得是同一组值；新一段组句的第一键清掉。
@@ -623,25 +593,17 @@ impl Engine {
             phrase_model: None,
             recent_commits: Vec::new(),
             recent_picks: choice::RecentPicks::default(),
-            logger: input_log::MutedLogger::new(Box::new(NoInputLogger)),
             private: false,
-            log_sequence: 0,
-            last_rescored: std::cell::Cell::new(false),
-            last_choice: std::cell::Cell::new(None),
+            commit_sequence: 0,
             last_choice_scores: std::cell::RefCell::default(),
             corrected_alternates: std::cell::RefCell::default(),
-            retype_snapshot: None,
             held: Vec::new(),
             hold_selections: true,
-            passthrough_pending: String::new(),
-            page_turns: 0,
-            composition_started: None,
             backspace_emptied: false,
             picked_char: false,
             picked_syllable: None,
             typing: statistics::Typing::default(),
             application: None,
-            committed_since_break: false,
             meter: Box::new(NoUsageMeter),
             metered: true,
             vocabulary: Box::new(NoVocabularyTracker),

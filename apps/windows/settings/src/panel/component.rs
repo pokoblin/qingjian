@@ -346,10 +346,9 @@ impl Component for Settings {
 
             // 高级页
             Message::VerboseLog(on) => {
-                let level = if on { LogLevel::Debug } else { LogLevel::Info };
+                let level = if on { LogLevel::Debug } else { LogLevel::Off };
                 self.save("general", "log_level", level.key());
             }
-            Message::InputLog(on) => self.save("general", "input_log", on),
             Message::Learning(on) => self.save("general", "learning", on),
             Message::OpenConfigFile => {
                 Self::ensure_config_file(&self.path);
@@ -365,14 +364,6 @@ impl Component for Settings {
                 }
             }
             Message::ExportLogs => export_logs(),
-            Message::ClearInputLog => {
-                let log = self.user_dirs().input_log();
-                if let Err(error) = std::fs::remove_file(&log)
-                    && error.kind() != std::io::ErrorKind::NotFound
-                {
-                    crate::log::warn(format!("清空输入日志失败: {error}"));
-                }
-            }
 
             // 关于页
             Message::OpenWebsite => open_with_explorer(about::WEBSITE_URL),

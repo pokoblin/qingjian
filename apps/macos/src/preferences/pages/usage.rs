@@ -93,7 +93,7 @@ impl UsagePage {
         note_full(
             layout,
             mtm,
-            "数的是上屏的文字：选一个词算一个中文词，整句按词切开数；英文候选、回车原样上屏的英文词与英文译词算英文词。只在这台电脑上数，与输入日志无关，关掉或清空日志不影响这里。",
+            "数的是上屏的文字：选一个词算一个中文词，整句按词切开数；英文候选、回车原样上屏的英文词与英文译词算英文词。只在这台电脑上数。",
         );
         layout.space(GROUP_GAP);
         let vocabulary_title = NSTextField::labelWithString(&NSString::from_str(""), mtm);

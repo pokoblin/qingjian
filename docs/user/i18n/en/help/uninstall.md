@@ -18,7 +18,7 @@ This removes only the input method itself; learning data and settings are kept a
 /Library/Input\ Methods/Qingjian.app/Contents/Resources/uninstall.sh --purge
 ```
 
-This deletes everything in Qingjian's data folder, including imported dictionaries, learned words, the vocabulary book, the input log, settings and keys.
+This deletes everything in Qingjian's data folder, including imported dictionaries, learned words, the vocabulary book, settings and keys.
 
 ## Windows
 
@@ -35,7 +35,6 @@ All data exists only on your device; once deleted it can't be recovered, and the
 
 ## Clearing only some data
 
-- To clear only the input log: 设置 → 高级 → 清空输入日志 (Settings → Advanced → Clear input log).
 - To clear the vocabulary book for one language: 设置 → 生词本 → 清空 (Settings → Vocabulary book → Clear).
 - To delete a word Qingjian has learned: right-click that candidate while typing pinyin and choose 删除 (Delete); see [Typing habits](../personalize/habits.md#Candidate-right-click-menu).
 - To remove an imported dictionary: 移除 (Remove) in 设置 → 词库 (Settings → Dictionaries) only moves the file to `dicts/removed/` in the data folder; delete that folder yourself to remove it for good.

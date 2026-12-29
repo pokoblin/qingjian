@@ -204,7 +204,7 @@ pub trait Learner: Send {
         false
     }
 
-    /// 选择次数衰减的半衰期（天），0 为不衰减。缺省不动；回放调参（`--tune decay-days=`）才换。
+    /// 选择次数衰减的半衰期（天），0 为不衰减。缺省不动；评测调参（`--tune decay-days=`）才换。
     fn set_decay_half_life(&mut self, _days: f64) {}
 }
 

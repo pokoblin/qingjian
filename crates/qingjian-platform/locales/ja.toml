@@ -50,6 +50,7 @@ vertical = "縦並び"
 horizontal = "横並び"
 
 [log_level]
+off = "オフ"
 info = "簡易（info）"
 debug = "詳細（debug）"
 

@@ -7,7 +7,7 @@ use qingjian_dictionary::CodeTable;
 /// 一套形码方案。内置的 86 五笔与用户自己导入的方案都是它，区别只在码表与开关。
 #[derive(Debug, Clone)]
 pub struct CodeScheme {
-    /// 输入日志里的方案键，回放靠它认出这几行是形码。86 五笔是 `wubi`（沿用老日志的写法）。
+    /// 方案键，按它认出是哪套形码。86 五笔是 `wubi`。
     pub key: String,
 
     pub table: CodeTable,

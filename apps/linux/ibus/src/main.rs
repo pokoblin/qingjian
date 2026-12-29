@@ -35,13 +35,20 @@ fn main() {
 
 #[cfg(target_os = "linux")]
 fn run() {
+    let mut args = std::env::args().skip(1);
+    let command = args.next();
+    // 由 ibus-daemon 拉起时缺省不写日志（stderr 会进系统日志），自检命令照常打印
+    let level = if command.as_deref() == Some("--ibus") {
+        "off"
+    } else {
+        "info"
+    };
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| level.into()),
         )
         .init();
-    let mut args = std::env::args().skip(1);
-    match args.next().as_deref() {
+    match command.as_deref() {
         Some("--ibus") => {
             if let Err(error) = serve() {
                 tracing::error!(%error, "IBus 引擎没起来");

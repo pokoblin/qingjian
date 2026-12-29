@@ -40,7 +40,7 @@ pub(crate) struct ChoiceRanker {
     pub worker: ChoiceWorker,
 
     /// 最近打好分的一页；候选窗里一次只有一页要排，留一条就够。
-    pub scored: RefCell<Option<(ChoiceRequest, Vec<f32>, u64)>>,
+    pub scored: RefCell<Option<(ChoiceRequest, Vec<f32>)>>,
 
     /// 查询时还没分、等壳在停顿后送去后台的那页。
     pub wanted: RefCell<Option<ChoiceRequest>>,
@@ -90,20 +90,20 @@ impl ChoiceRanker {
             .scored
             .borrow()
             .as_ref()
-            .is_some_and(|(req, _, _)| *req == snapshot.request);
+            .is_some_and(|(req, _)| *req == snapshot.request);
         if !matches_scored {
             return None;
         }
         Some((snapshot.query, snapshot.corrected_alternates))
     }
 
-    /// 这页的分与打分花的毫秒数。
-    pub fn cached(&self, request: &ChoiceRequest) -> Option<(Vec<f32>, u64)> {
+    /// 这页的分。
+    pub fn cached(&self, request: &ChoiceRequest) -> Option<Vec<f32>> {
         self.scored
             .borrow()
             .as_ref()
-            .filter(|(scored, _, _)| scored == request)
-            .map(|(_, logits, ms)| (logits.clone(), *ms))
+            .filter(|(scored, _)| scored == request)
+            .map(|(_, logits)| logits.clone())
     }
 
     /// 这段输入的字分布：算过就给（外层 `None` 是还没算）。

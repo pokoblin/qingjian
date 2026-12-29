@@ -1,4 +1,4 @@
-//! 能力同步清理重入时，真实 Server 的学习与输入日志必须遵守最新隐私能力。
+//! 能力同步清理重入时，真实 Server 的学习数据必须遵守最新隐私能力。
 #include "qingjian.h"
 #include "support/context.h"
 #include <fcitx/inputcontextmanager.h>
@@ -19,7 +19,7 @@ int main(int argc, char **argv) {
     assert(mkdtemp(directory));
     const auto userDirectory = std::filesystem::path(directory) / "qingjian";
     std::filesystem::create_directories(userDirectory);
-    std::ofstream(userDirectory / "config.toml") << "[general]\ninput_log = true\nlearning = true\n";
+    std::ofstream(userDirectory / "config.toml") << "[general]\nlearning = true\n";
     const std::string socketPath = std::string(directory) + "/server.sock";
     const std::string dictionary = std::string(argv[2]) + "/assets/sample/dict.tsv";
     setenv("QINGJIAN_SOCKET", socketPath.c_str(), 1);
@@ -90,10 +90,7 @@ int main(int argc, char **argv) {
         return std::string(std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>());
     };
     const auto learning = read(userDirectory / "learning/user.tsv");
-    const auto log = read(userDirectory / "records/input-log.jsonl");
     assert(learning.find("开发") != std::string::npos && learning.find("中国") != std::string::npos);
-    assert(log.find("开发") != std::string::npos && log.find("中国") != std::string::npos);
-    assert(learning.find("你好") == std::string::npos);
-    assert(log.find("你好") == std::string::npos && log.find("nihao") == std::string::npos);
+    assert(learning.find("你好") == std::string::npos && learning.find("nihao") == std::string::npos);
     std::filesystem::remove_all(directory);
 }

@@ -166,7 +166,7 @@ Linux 按 Fcitx5 的应用名，`*` 结尾按前缀匹配）里英文模式给�
 设计、3D、CAD、视频剪辑、游戏都靠单键快捷键，黑名单列不完，而英文补全只在写成段文字的地方有用。
 `english_candidates_off` 留作排除：`english_candidates_on = ["*"]` 处处都给，再排除几个。认不出应用时只有 `"*"` 给。
 偏好设置「通用」页一个勾选框「只在浏览器、聊天和文档类应用里给」：勾上写缺省白名单、去掉写 `["*"]`，改过名单的勾一下就回缺省。
-全局开关关着时这一项不起作用。开着详细日志时切到应用会把它的 bundle identifier 记进日志，往名单里加就照抄。
+全局开关关着时这一项不起作用。运行日志开到「详细」时切到应用会把它的 bundle identifier 记进日志，往名单里加就照抄。
 `[apps]` 分节以后按应用定 preedit 模式等也放这里。
 
 **个人英文词表**（`user-english.tsv`，`词\t次数`）：随包词表只有两万多词，`gist`、`kubectl` 这类不在里面的词以前永远出不了候选。
@@ -315,7 +315,7 @@ Core 按 `prediction::restates_question` 剔掉：与本地转出的问题相同
 缺省只勾成语，不能移除），再是导入的（勾选写 `disabled`，名字 · 条数 · 许可证，「移除」把文件挪到 `dicts/removed/` 不真删）；
 列表在 `sync` 时按 Host 给的 `DictionaryInfo` 重建，放在 NSScrollView 里全部列出、一屏 10 行超出可滚）、
 「云服务」（开关、云端词格数 0–4、接口地址、模型、API 密钥）、
-「高级」（详细日志、记录输入日志、清空输入日志、打开配置文件）、「关于」（见下）；窗口底部一行红字显示配置文件解析失败的原因。
+「高级」（运行日志、打开配置文件）、「关于」（见下）；窗口底部一行红字显示配置文件解析失败的原因。
 措辞面向用户：不出现 `.env`、`config.toml`、marked text 这类实现词，密钥只说「只保存在这台电脑上，不随配置文件导出」，
 实现细节写在这里和 architecture.md。说明小字按列宽折行，勾选框标题保持一句短话。以后新增设置按页归类，一页放不下再拆页。
 布局是 `preferences/layout.rs` 的 `Layout`：每页一个，自上而下记「离顶部多远」，最后按页高一次换算成 frame；
@@ -329,7 +329,7 @@ Core 按 `prediction::restates_question` 剔掉：与本地转出的问题相同
 许可说明（与仓库 `LICENSE` 一致）、随包数据的来源与署名（第三方数据的许可证要求署名在分发物里可见，文案在 `preferences/about.rs`，改数据来源时与 `bundle.sh` 的 `pack` 署名一起改）、
 检查更新（开关、渠道、立即检查，见 [update.md](update.md)）、隐私说明（不上传任何数据；云联想 / 翻译发给用户自己在「云服务」页填的 AI 服务商，不经过作者）与反馈方式：「打开日志目录」「复制诊断信息」
 （版本、系统、加载的数据、抹掉密钥的配置原文、日志目录，写进剪贴板）。
-日志缺省 info 级，不含用户敲的内容；`[general] log_level = "debug"`（「高级」页「详细日志」）才逐键记，`tracing_subscriber::reload` 热切换，`RUST_LOG` 环境变量在时以它为准。
+运行日志缺省 `off`，目录与文件都不建；`[general] log_level`（「高级」页「运行日志」）是 `info` 时不含用户敲的内容，`debug` 才逐键记，macOS 上`tracing_subscriber::reload` 热切换，`RUST_LOG` 环境变量在时以它为准。
 
 ### 中英切换（两个系统的习惯不同）
 
@@ -390,12 +390,6 @@ Viterbi 按噪声信道挑路径：`meiganxi` 读成 没关系 只扣一次 5.5�
 选词按纠正后的音节消耗拼音，再按那处编辑换算回原串（多敲的字母跟着被吃掉）。**回车仍原样上屏** `nihooma`。
 学习：选了纠正后的词按原输入串记选择（`user-choices.tsv`），下次同样敲错直接首选；回车原样上屏过的串记成 `<raw>`，以后不再纠它。
 Core `correction` 模块只产生候选纠正，挑选与学习在 Engine 里。
-
-**输入日志**（`[general] input_log`，缺省开）：每次上屏往数据目录的 `records/input-log.jsonl` 追加一行——`keys`（消耗掉的原始键）、`pinyin`（整段切分，纠错时是纠正后的）、
-`corrected`、`text`、`source`（word / cloud / sentence / english / shortcut / emoji / raw / translation / cloud_sentence）、`index`（选的是查询时候选列表里第几个，
-晚到的云端词与原样上屏为空）、`top`（查询时前 5 个候选）、`scheme`、`english`、`t`（本机时间）；退格撤销另记一行 `retract`，指回被撤销那条的 `id`。
-只有敲的键与上屏的文字，不含应用里的上下文；只写本机，「高级」页可关可清，「关于」页隐私说明有写。用途：离线回放算首选命中率做排序 / 整句的回归评测，
-以及个人模型（Phase 7）的训练对。回放工具是 CLI `--replay`（见 CLAUDE.md），首批 150 条：词首选 75%、前五 95%，整句首选 86%。Core `Engine` 在 `query` 时留摘要（`QuerySnapshot`）、上屏时凑成 `InputLogEntry` 交给 `InputLogger`（学习 crate 的 `InputLog` 落盘，攒 20 条刷一次，停用输入法时也刷）。
 
 选错了词也有补救：上屏后马上把它整个退格删掉、重打同一段拼音换选别的词，上一次记的学习（选择次数、输入串选择、词转移）会退回去，
 不用担心一次误按空格把错词教给输入法。

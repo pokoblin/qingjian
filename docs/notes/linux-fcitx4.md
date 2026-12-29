@@ -14,7 +14,7 @@ Ubuntu 22.04 使用 `fcitx-libs-dev`（Fcitx4 4.2.9.8）、`nlohmann-json3-dev`�
 
 - Fcitx4 通过每个输入上下文的数据槽保存 Server 会话编号；候选列表由框架拥有并释放，因此候选的文本、注记和私有点击数据都交给 Fcitx4 管理。
 - 候选分页使用 `FcitxCandidateWordSetOverridePaging` 转发给 Server；候选展示回执也发给 Server。组句期间每 80 ms 查询一次本地模型重排结果。
-- Fcitx4 只有 `CAPACITY_PASSWORD`，没有 Fcitx5 的 `Sensitive` 和 `Disable` 对应标记。普通敏感字段无法可靠识别；用户文档给出了关闭输入日志与学习的办法。
+- Fcitx4 只有 `CAPACITY_PASSWORD`，没有 Fcitx5 的 `Sensitive` 和 `Disable` 对应标记。普通敏感字段无法可靠识别；用户文档给出了关闭学习的办法。
 - `[predict]` 的开关、地址、模型和密钥在保存后由 Server 热加载，旧云请求与翻译评审作废。
 - 云联想由共用 Linux Server 提供；Fcitx4 默认面板从 Poll 接收云端候选和整句，在候选注记与辅助行加 ☁。密码框不发云请求，未标记的其他敏感输入框仍有上述识别限制。
 - 前后文只在 `CAPACITY_SURROUNDING_TEXT` 可用时读取；`FcitxInstanceGetSurroundingText` 返回的字符串由插件释放，cursor/anchor 是 Unicode 字符位置。共用截取器跳过选区，只取两侧最多 80 字，再经 `LinuxEvent::Key` 发给 Server。

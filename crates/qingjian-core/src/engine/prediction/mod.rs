@@ -35,8 +35,7 @@ use super::{
     query,
 };
 use crate::candidate::Candidate;
-use crate::engine::commit::LastCommit;
-use crate::engine::input_log::{InputLogEntry, InputLogger, InputSource};
+use crate::engine::commit::{InputSource, LastCommit};
 use crate::engine::keys::{is_raw, segment_longest_prefix, take_first_chars, take_last_chars};
 use crate::parser::{self, Segmentation};
 use crate::{sentence, shortcut};
@@ -225,7 +224,6 @@ impl Engine {
             self.prediction_sequence,
             PendingPrediction {
                 kind,
-                scope: scope.to_owned(),
                 question_guess: if question { guess } else { String::new() },
             },
         );
@@ -290,7 +288,6 @@ impl Engine {
             sequence,
             PendingPrediction {
                 kind: PredictionKind::CandidateTranslation,
-                scope: String::new(),
                 question_guess: String::new(),
             },
         );
@@ -387,7 +384,6 @@ impl Engine {
             self.prediction_sequence,
             PendingPrediction {
                 kind,
-                scope: String::new(),
                 question_guess: String::new(),
             },
         );
@@ -464,14 +460,6 @@ impl Engine {
                     } else {
                         self.validate_cloud_words(&mut prediction.words);
                     }
-                    if !prediction.is_empty() {
-                        // 给过用户什么：紧接着的上屏说明接没接受（本地联想能不能替代云端的尺子）
-                        self.logger.record(InputLogEntry::Prediction {
-                            scope: pending.scope,
-                            words: prediction.words.iter().map(|w| w.text.clone()).collect(),
-                            sentence: prediction.sentence.clone(),
-                        });
-                    }
                 }
                 // 云端词与整句不走候选列表，赶不上 query 那边的 apply，这里单独转并记还原表。
                 // 释义那一类不转：它出来的是中文释义，简繁在挂到候选上时才处理
@@ -527,15 +515,16 @@ impl Engine {
     /// 记进这次上屏的 `phrase`，退格撤销时一并退回；对不齐就只记 n-gram。
     pub fn accept_prediction(&mut self, text: &str) -> String {
         self.chain.clear_code_words();
-        // 壳送回来的是繁体那份：先换回简体，下面的学习、日志、n-gram 一律看简体
+        // 壳送回来的是繁体那份：先换回简体，下面的学习、n-gram 一律看简体
         let traditional_text = text.to_owned();
         let restored = self.traditional.restore(text);
         let text = restored.as_deref().unwrap_or(text);
         let (_, input) = self.whole_scope();
         self.apply_retraction(&input, "", text, &[]);
         self.recording.clear();
-        let keys = self.composition.scope().to_owned();
-        let log_id = self.log_commit(&keys, text, InputSource::CloudSentence);
+        self.record_exposures();
+        self.commit_sequence += 1;
+        let id = self.commit_sequence;
         self.meter_commit(text, InputSource::CloudSentence, false);
         self.translate_for_encounter(text);
         self.composition.drain_scope();
@@ -601,7 +590,7 @@ impl Engine {
             transitions: std::mem::take(&mut self.recording),
             typos: Vec::new(),
             erased: 0,
-            log_id,
+            id,
             phrase,
             skipped_penalty: None,
         };

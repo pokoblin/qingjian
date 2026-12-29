@@ -59,7 +59,7 @@ impl ZhiyiTier {
         }
     }
 
-    /// 不感知供电状态时的确定性映射（CLI 回放与兜底路径）：自动档按均衡算。
+    /// 不感知供电状态时的确定性映射（CLI 与兜底路径）：自动档按均衡算。
     pub fn choice_tier(self) -> ChoiceTier {
         match self {
             Self::Auto | Self::Balanced => ChoiceTier::Balanced,

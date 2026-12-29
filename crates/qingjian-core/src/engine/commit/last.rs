@@ -54,8 +54,8 @@ pub struct LastCommit {
     /// 上屏之后已经退格了几个字符。
     pub erased: usize,
 
-    /// 输入日志里这次上屏的序号，撤销时指回去。
-    pub log_id: u64,
+    /// 这次上屏的序号；没记学习的上屏是 0。
+    pub id: u64,
 
     /// 整段拼音上屏完时记的「整段 → 合成词」选择，撤销时一并退回。
     pub phrase: Option<BufferPhrase>,
@@ -100,7 +100,7 @@ impl LastCommit {
             transitions: Vec::new(),
             typos: Vec::new(),
             erased: 0,
-            log_id: 0,
+            id: 0,
             phrase: None,
             skipped_penalty: None,
         }

@@ -1,4 +1,4 @@
-//! 试验：知意输入法的选词模型给候选打分，CLI 回放对比与 Core 的选词重排共用。认两代模型包：1.4V2-Long-L12 与
+//! 试验：知意输入法的选词模型给候选打分，CLI 评测对比与 Core 的选词重排共用。认两代模型包：1.4V2-Long-L12 与
 //! zhen-feather（紧凑格式），按包里的 `config.json` / `unified_vocab.json` 区分。
 //! 两种权重：safetensors 版由 candle 跑（`candle_forward`，结构按模型包里的 README 实现：mmBERT-small 剪成的编码器 + 选词头），
 //! int8 ONNX 版由 ONNX Runtime 跑（`onnx_forward`，Windows 用）。分词、对齐、序列拼法两边共用。

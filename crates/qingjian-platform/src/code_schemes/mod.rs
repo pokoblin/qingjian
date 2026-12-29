@@ -38,8 +38,8 @@ const WORDS_DIR: &str = "code_dicts";
 /// 老位置：用户自己换的五笔码表（2026-09 起就认这里）。
 const LEGACY_WUBI_TABLE: &str = "wubi/wubi86.tsv";
 
-/// 能当方案 id 的写法：小写字母、数字、`-` `_`，而且不能与拼音侧的写法或日志里 86 五笔的 `wubi` 撞上——
-/// 输入日志把两侧拼成 `xiaohe+<id>`，撞了回放就认错方案。`wubi86` 例外：它在拼音侧是老配置的写法，
+/// 能当方案 id 的写法：小写字母、数字、`-` `_`，而且不能与拼音侧的写法或引擎里 86 五笔的 `wubi` 撞上。
+/// `wubi86` 例外：它在拼音侧是老配置的写法，
 /// 在这里就是随包五笔本身（用户目录里放 `schemes/wubi86/` 是换掉随包那套）。
 pub fn is_valid_id(id: &str) -> bool {
     if id == WUBI86 {

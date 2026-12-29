@@ -1,7 +1,7 @@
 use super::{CONFIDENCE_K, MAX_CONFIDENCE, TRIGRAM_DISCOUNT, USER_LAMBDA};
 
 /// 个人 n-gram 与静态模型插值的参数（见 [`UserNgram::blend`]）。缺省值是 `sentence` 模块里的常数，
-/// 回放调参（`qingjian-cli --tune`）时可以整组换掉，引擎与壳只用缺省值。
+/// 评测调参（`qingjian-cli --tune`）时可以整组换掉，引擎与壳只用缺省值。
 ///
 /// [`UserNgram::blend`]: super::UserNgram::blend
 #[derive(Debug, Clone, Copy, PartialEq)]

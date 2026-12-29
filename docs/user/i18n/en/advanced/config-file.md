@@ -18,7 +18,7 @@ All settings are kept in one TOML text file, `config.toml`, with a note for ever
 
 ## How changes take effect
 
-- Changes take effect within a second of saving, with no need to switch input methods again. On Linux, `preedit` and `input_log` under `[general]` are the exception: restart Qingjian after changing them.
+- Changes take effect within a second of saving, with no need to switch input methods again. The exceptions under `[general]` are `preedit` on Linux and `log_level` on Windows and Linux: restart Qingjian after changing them.
 - If the file contains a mistake, the last valid settings stay in use and the input method keeps running; on macOS the input method menu shows an extra grey line describing the error. Fix it as described and save.
 - Custom phrases are stored in `custom-phrases.tsv` in the same folder; any `[[custom_phrases]]` you write in the configuration file are moved there once read. Blocked words are likewise stored in `blocked-words.tsv`.
 - A mistake in one custom phrase (a weight outside 1–999, content that isn't text, the same code and content as an earlier entry and so on) skips only that phrase; the rest still apply, and the runtime log notes which entry was skipped and why. When you save phrases in the settings window, skipped entries are left in the file as they are.
@@ -80,7 +80,7 @@ All settings are kept in one TOML text file, `config.toml`, with a note for ever
 | `[shortcut] translate_selection` | 快捷键 → 翻译选中文字 (Shortcuts → Translate selected text) | Such as `"alt+shift+t"` |
 | `[shortcut] predict` | 快捷键 → 按需 AI 联想 (Shortcuts → On-demand AI suggestions) | The full key combination; the settings window only changes the modifiers |
 | The `[predict]` section | 云服务 (Cloud services) | See below |
-| `[general] input_log` | 高级 → 记录输入日志 (Advanced → Record input log) | `true` / `false` |
+| `[general] log_level` | 高级 → 运行日志 (Advanced → Run log) | `"off"` (default, nothing written) / `"info"` / `"debug"` |
 
 ### The app list for English candidates
 
@@ -114,7 +114,7 @@ Linux has the Qingjian settings app, and you can also edit the configuration fil
 - Traditional Chinese: `traditional_variant = "taiwan"` under `[general]`; configurations upgraded from 0.2.1 or earlier don't have this line, so add it under `[general]`.
 - Paging keys: `page_keys = "-="` under `[general]`. Changing Fcitx5's global candidate paging hotkeys doesn't replace it.
 - No glosses: `learning_language = "off"` under `[general]`.
-- No input records at all (for example when Fcitx4 can't recognize private input fields): `input_log = false` and `learning = false` under `[general]`, then restart Qingjian.
+- No input records at all (for example when Fcitx4 can't recognize private input fields): `learning = false` and `vocabulary = false` under `[general]`, with `log_level` left at its default `"off"`.
 
 ```toml
 [general]

@@ -63,9 +63,6 @@ pub enum CliError {
     Theme(String),
 
     #[error(transparent)]
-    Replay(#[from] crate::replay::ReplayError),
-
-    #[error(transparent)]
     Eval(#[from] crate::eval::EvalError),
 
     #[error(transparent)]

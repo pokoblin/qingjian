@@ -1,4 +1,4 @@
-//! 「高级」页：打开配置文件 / 数据目录 / 日志目录、详细日志、学习开关、输入日志。
+//! 「高级」页：打开配置文件 / 数据目录 / 日志目录、运行日志、学习开关。
 
 use qingjian_platform::LogLevel;
 use windows_reactor::*;
@@ -40,8 +40,8 @@ pub(crate) fn view(settings: &Settings, context: &mut ViewContext<Settings>) -> 
                 )),
         ),
         field(
-            "详细日志",
-            "排查问题时临时打开，会记下敲的拼音与上屏文字。",
+            "运行日志",
+            "缺省不写。排查问题时临时打开，会记下敲的拼音与上屏文字。",
             ToggleSwitch::new()
                 .is_on(g.log_level == LogLevel::Debug)
                 .on_toggled(context.callback(Message::VerboseLog)),
@@ -52,20 +52,6 @@ pub(crate) fn view(settings: &Settings, context: &mut ViewContext<Settings>) -> 
             ToggleSwitch::new()
                 .is_on(g.learning)
                 .on_toggled(context.callback(Message::Learning)),
-        ),
-        field(
-            "记录输入日志",
-            "每次上屏记一行，只写本机、不上传，用于离线评测与个人模型。",
-            ToggleSwitch::new()
-                .is_on(g.input_log)
-                .on_toggled(context.callback(Message::InputLog)),
-        ),
-        field(
-            "清空输入日志",
-            "",
-            Button::new()
-                .on_click(context.message(Message::ClearInputLog))
-                .content("清空输入日志"),
         ),
     ];
     page("高级", StackPanel::new().spacing(16.0).children(rows))

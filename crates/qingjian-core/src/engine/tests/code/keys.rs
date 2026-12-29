@@ -94,19 +94,6 @@ fn topping_stays_out_of_mixed_input_and_follows_the_switch() {
 }
 
 #[test]
-fn the_log_names_the_code_scheme() {
-    let mut engine = strict();
-    assert_eq!(engine.scheme_key(), "wubi");
-    engine.set_code_scheme(Some(CodeScheme::new(
-        "huma",
-        CodeTable::parse(CODES).unwrap(),
-    )));
-    assert_eq!(engine.scheme_key(), "huma");
-    engine.set_phonetic(true);
-    assert_eq!(engine.scheme_key(), "pinyin+huma");
-}
-
-#[test]
 fn only_plain_code_input_counts_as_composing_code() {
     let mut engine = strict();
     assert!(!engine.composing_code());

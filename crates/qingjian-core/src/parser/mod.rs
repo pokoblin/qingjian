@@ -52,7 +52,7 @@ pub fn is_syllable_prefix(s: &str) -> bool {
 
 /// 一个音节按《汉语拼音方案》显示的写法：ü 敲成 `v`（或 `lue` / `nue` 的 `u`），l、n 后写 `ü`（`lve` → `lüe`、`nv` → `nü`），
 /// j、q、x、y 后省去两点写 `u`（`qv` → `qu`、`jvan` → `juan`、`yvn` → `yun`）。
-/// 只给拼音行用，输入日志、云端请求与学习仍用敲法。换的是一个字符，按字符数算的光标位置不受影响。
+/// 只给拼音行用，云端请求与学习仍用敲法。换的是一个字符，按字符数算的光标位置不受影响。
 pub fn umlaut_spelling(syllable: &str) -> Cow<'_, str> {
     let lower: Vec<u8> = syllable
         .bytes()

@@ -1,8 +1,7 @@
 //! 缓冲区与模式：按键进出、光标移动、表达式 / 英文直输 / 问字等模式判断、标点与上屏链。
 
 use super::backspace::Backspace;
-use super::commit::LastCommit;
-use super::input_log::{INPUT_LOG_VERSION, InputLogEntry, InputLogger, InputSource};
+use super::commit::{InputSource, LastCommit};
 use super::learning::Learner;
 use super::mode_keys::QUESTION_PREFIX;
 use super::{Engine, RECENT_COMMITS};
@@ -11,9 +10,6 @@ use crate::engine::keys::{is_raw, looks_like_english_word, unit_len_after, unit_
 use crate::shortcut;
 use crate::touch_hint::TouchHint;
 use std::time::Instant;
-
-/// 直通字符攒到这么多就先写一条，免得长时间纯英文输入时一条攒得没边。
-const MAX_PENDING_PASSTHROUGH: usize = 200;
 
 impl Engine {
     /// 中文模式下把半角字符转成全角标点；不需要转换返回 `None`。
@@ -25,8 +21,6 @@ impl Engine {
             self.digit_context.clear();
             self.note_text(text);
             self.remember_commit(LastCommit::plain(text));
-            // 全角标点也是文本流的一部分，与直通字符攒在一起
-            self.passthrough_pending.push_str(text);
         } else {
             self.recent_commits.clear();
         }
@@ -45,7 +39,7 @@ impl Engine {
         self.punctuation.convert(c)
     }
 
-    /// 壳把字符原样透传给应用后告知，用于「数字后的点保持半角」，也记入输入历史与输入日志（攒成一条 `passthrough`）。
+    /// 壳把字符原样透传给应用后告知，用于「数字后的点保持半角」，也记入输入历史。
     pub fn note_passthrough(&mut self, c: char) {
         self.punctuation.note_passthrough(c);
         self.digit_context.note_passthrough(c);
@@ -53,37 +47,16 @@ impl Engine {
         self.note_text(&text);
         self.chain.reset();
         self.remember_commit(LastCommit::plain(&text));
-        self.passthrough_pending.push(c);
-        if self.passthrough_pending.chars().count() >= MAX_PENDING_PASSTHROUGH {
-            self.flush_passthrough();
-        }
-    }
-
-    /// 把攒着的直通字符写成一条输入日志。上屏、上文断开、会话记录前都调，保证日志里的顺序与真实顺序一致。
-    pub(super) fn flush_passthrough(&mut self) {
-        if self.passthrough_pending.is_empty() {
-            return;
-        }
-        let text = std::mem::take(&mut self.passthrough_pending);
-        self.logger.record(InputLogEntry::Passthrough { text });
     }
 
     /// 壳告知光标离开了刚才上屏的位置（切换应用、点了别处、停用输入法）：之后上屏的词按句首记。
-    /// 上次断开之后有过上屏才往输入日志记一条 `break`，连着失焦几次只记一次。
     pub fn break_chain(&mut self) {
         self.chain.reset();
         self.punctuation.note_caret_moved();
         self.punctuation.pairs().clear();
         self.digit_context.clear();
         self.recent_commits.clear();
-        self.flush_passthrough();
         self.finish_examples();
-        if self.committed_since_break {
-            self.committed_since_break = false;
-            self.logger.record(InputLogEntry::Break {
-                app: self.application.clone(),
-            });
-        }
     }
 
     /// 壳告知没在组句时按了会挪光标的键（方向键、Tab 等）：之后的 `.` 不再当作跟在数字后面。
@@ -93,7 +66,7 @@ impl Engine {
         self.digit_context.clear();
     }
 
-    /// 壳告知正在输入的应用（macOS bundle identifier / Windows exe 名），写进输入日志；不知道就给 `None`。
+    /// 壳告知正在输入的应用（macOS bundle identifier / Windows exe 名）；不知道就给 `None`。
     pub fn set_application(&mut self, app: Option<String>) {
         self.history.set_application(app.as_deref());
         self.digit_context.clear();
@@ -110,60 +83,10 @@ impl Engine {
         self.application.as_deref()
     }
 
-    /// 壳翻了一页候选：记进这段组句的翻页数（写进输入日志，候选质量的隐式信号）。
-    pub fn note_page_turn(&mut self) {
-        self.page_turns = self.page_turns.saturating_add(1);
-    }
-
-    /// 往输入日志记一条会话信息（版本、平台、本地模型开没开）。壳在启动和打开日志时调。
-    pub fn log_session(&mut self, version: &str, platform: &str) {
-        self.flush_passthrough();
-        self.logger.record(InputLogEntry::Session {
-            v: INPUT_LOG_VERSION,
-            version: version.to_owned(),
-            platform: platform.to_owned(),
-            model: self.has_sentence_scorer(),
-            scheme: self.scheme_key(),
-        });
-    }
-
-    /// 键盘方案的键，输入日志用。全拼为空串（老日志里没有这个字段就是全拼），双拼是 `xiaohe` 这类，
-    /// 注音是 `zhuyin`，只用形码是形码方案的键（86 五笔是 `wubi`），
-    /// **混输是 `<拼音侧>+<形码>`**（`pinyin+wubi` / `xiaohe+wubi`）。
-    ///
-    /// 日志里必须能分辨这几种：形码那些行的「拼音」列其实是编码，回放要照着它装配引擎，
-    /// 混输的行两边都要装配。形码键单独出现是「只用形码」，不是「全拼 + 形码」。
-    pub(super) fn scheme_key(&self) -> String {
-        let phonetic = if self.stroke {
-            "stroke".to_owned()
-        } else if self.zhuyin {
-            "zhuyin".to_owned()
-        } else {
-            self.shuangpin
-                .as_deref()
-                .map_or_else(String::new, |layout| layout.key().to_owned())
-        };
-        let Some(code) = &self.code else {
-            return phonetic;
-        };
-        if !self.phonetic {
-            return code.key.clone();
-        }
-        let base = if phonetic.is_empty() {
-            "pinyin"
-        } else {
-            &phonetic
-        };
-        format!("{base}+{}", code.key)
-    }
-
-    /// 组句里要删东西了：第一次删之前把缓冲区留个快照，上屏时对比最终键串，不同就是一次重打（`retype`）。
+    /// 组句里要删东西了：打断连着的形码词，输入统计记下这段改过。
     fn note_edit(&mut self) {
         self.chain.clear_code_words();
         self.typing.edit(Instant::now());
-        if self.retype_snapshot.is_none() && !self.composition.is_empty() {
-            self.retype_snapshot = Some(self.composition.text().to_owned());
-        }
     }
 
     /// 壳告知：不在组句时按了退格，删的是应用里刚上屏的文字。从最近一次上屏往前数，一次上屏的字删光了就是「可能选错了」的信号：
@@ -221,11 +144,8 @@ impl Engine {
         // 打了新键：退回成数字的音节不再偏向用户之前选的写法
         self.nine_key_unpinned = None;
         if self.composition.is_empty() {
-            // 新一段组句：从这一键起算耗时、翻页与重打
-            self.composition_started = Some(Instant::now());
+            // 新一段组句：从这一键起算键数与时长
             *self.generated_forms.borrow_mut() = None;
-            self.page_turns = 0;
-            self.retype_snapshot = None;
             self.typing.restart();
             // 新一段组句：「上一记退格把组句删空」属于上一段，到此作废（issue #932）。
             // 不清的话，删空 → 打字 → 按住退格的自动重复会被当成「删空后的重复」全吞掉。
@@ -336,10 +256,7 @@ impl Engine {
         self.chain.leave_buffer();
         // 壳给的光标前文只对这段组句有效，下一段第一键再读
         self.rescoring_before = None;
-        self.retype_snapshot = None;
-        self.composition_started = None;
         self.typing.restart();
-        self.page_turns = 0;
         self.traditional.forget();
         // 组句结束了：「刚删空」属于刚才那段，下一记退格删的是应用里的字（issue #932）
         self.backspace_emptied = false;
@@ -743,12 +660,12 @@ impl Engine {
         };
         let held = self.take_held();
         if raw.is_empty() {
-            // 壳在回车 / 失焦时不管有没有在组句都会来一趟：空的不记日志、不计统计
+            // 壳在回车 / 失焦时不管有没有在组句都会来一趟：空的不计统计
             self.clear();
             self.chain.reset();
             return held;
         }
-        self.log_commit(&raw, &raw, InputSource::Raw);
+        self.record_exposures();
         // 原样上屏的是个英文词（`gist`）：记进个人英文词表，下次直接出候选。
         // 双拼下全部键都能解成完整音节的（`nihc`）不是英文，是用户要原样打出双拼键。
         // 整段能读成「拼音头 + 英文尾」的（`woxiangxuexirust`）不学：那是我们没给对候选、用户放弃了，

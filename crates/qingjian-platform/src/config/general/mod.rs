@@ -303,12 +303,8 @@ pub struct GeneralConfig {
     /// 只管界面文字，不影响打字与译文。
     pub ui_language: String,
 
-    /// 日志级别，缺省 info（不含用户敲的内容）。
+    /// 运行日志级别，缺省 off（不写）。
     pub log_level: LogLevel,
-
-    /// 输入日志：每次上屏记一行到数据目录的 `input-log.jsonl`（敲的键、看到的候选、选了什么），只写本机，
-    /// 给离线回归评测与个人模型用。缺省开；关掉就不记，「高级」页可清空。
-    pub input_log: bool,
 
     /// 学习输入习惯：按选择调整候选顺序、记新词与敲错纠正。关掉后不再记，已学的仍参与排序。
     pub learning: bool,
@@ -408,7 +404,6 @@ impl Default for GeneralConfig {
             last_traditional: String::new(),
             ui_language: String::new(),
             log_level: LogLevel::default(),
-            input_log: true,
             learning: true,
             vocabulary: true,
             system_text_replacements: true,

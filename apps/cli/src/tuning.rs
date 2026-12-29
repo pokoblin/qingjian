@@ -1,4 +1,4 @@
-//! `--tune 名=值`：把引擎里几组「拍的」常数换成别的值，回放评测时扫参数用；名字见 [`KEYS`]。
+//! `--tune 名=值`：把引擎里几组「拍的」常数换成别的值，整句评测时扫参数用；名字见 [`KEYS`]。
 
 use qingjian_core::Engine;
 use qingjian_core::correction::TypoCosts;

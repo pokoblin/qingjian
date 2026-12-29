@@ -13,7 +13,7 @@ use qingjian_translate::{Glossary, LayeredTranslator, PersonalGlossary, download
 
 use crate::layout::KeyboardMode;
 use crate::session::assembly::MountedFile;
-use crate::session::assembly::WUBI_LOG_KEY;
+use crate::session::assembly::WUBI_KEY;
 use crate::session::assembly::WUBI_TABLE_FILE;
 use crate::session::assembly::list_qj_files;
 use crate::session::assembly::mounted_sig;
@@ -205,7 +205,7 @@ impl InputSession {
                         })
                         .ok()
                         .map(|table| {
-                            let mut code = CodeScheme::new(WUBI_LOG_KEY, table);
+                            let mut code = CodeScheme::new(WUBI_KEY, table);
                             code.wubi_phrases = true;
                             code.clear_on_empty = self.wubi_clear_on_empty;
                             code

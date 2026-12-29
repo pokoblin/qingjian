@@ -322,15 +322,9 @@ const LINKS: &[(PageId, &str, &str, &str)] = &[
     ),
     (
         PageId::Advanced,
-        "advanced.verbose_log",
+        "advanced.run_log",
         "help/privacy",
         "运行日志",
-    ),
-    (
-        PageId::Advanced,
-        "advanced.input_log",
-        "help/privacy",
-        "输入日志",
     ),
     (
         PageId::About,
@@ -352,8 +346,7 @@ const INLINE: &[(PageId, &str)] = &[
     (PageId::Shortcuts, "shortcuts.enter_translation"),
     (PageId::Cloud, "cloud.api_key"),
     (PageId::Advanced, "advanced.transfer"),
-    (PageId::Advanced, "advanced.verbose_log"),
-    (PageId::Advanced, "advanced.input_log"),
+    (PageId::Advanced, "advanced.run_log"),
 ];
 
 /// 各页的帮助入口（macOS 右下角的「?」、Windows 页底的「获取帮助」）打开的文档：（页、文档、标题（空着是整页））。

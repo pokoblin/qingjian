@@ -175,10 +175,6 @@ impl Host {
         self.window.set_render_theme(self.render_theme(&config));
         self.window.set_renderer(config.general.renderer);
         self.apply_learning_language(&config.general);
-        if self.input_log_enabled != Some(config.general.input_log) {
-            self.input_log_enabled = Some(config.general.input_log);
-            self.open_input_log(config.general.input_log);
-        }
         if force || config.predict != self.applied_predict {
             if config.predict.enabled {
                 // 请求与 Token 记进统计页的云服务用量

@@ -1,12 +1,12 @@
-//! 隐私能力变化不能把暂存输入泄露到普通日志、用户词频或个人 n-gram。
+//! 隐私能力变化不能把暂存输入泄露到落盘的数据、用户词频或个人 n-gram。
 use qingjian_core::{Engine, Learner};
 use qingjian_dictionary::Dictionary;
-use qingjian_learning::{FrequencyLearner, InputLog};
+use qingjian_learning::FrequencyLearner;
 use qingjian_linux_server::{Router, RouterConfig};
 use qingjian_platform::protocol::{
     ClientMessage, KeyEvent, KeyModifiers, PROTOCOL_VERSION, ServerMessage, SessionId,
 };
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
@@ -18,12 +18,17 @@ fn setup() -> (Router, PathBuf) {
     ));
     std::fs::create_dir_all(&path).unwrap();
     let dictionary = Dictionary::parse("你好\tni hao\t100\n开发\tkai fa\t100\n").unwrap();
-    let engine = Engine::new(dictionary)
-        .with_learner(Box::new(
-            FrequencyLearner::from_path(path.join("user.tsv")).unwrap(),
-        ))
-        .with_input_logger(Box::new(InputLog::open(path.join("input-log.jsonl"))));
+    let engine = Engine::new(dictionary).with_learner(Box::new(
+        FrequencyLearner::from_path(path.join("user.tsv")).unwrap(),
+    ));
     (Router::new(engine, RouterConfig::default()), path)
+}
+/// 用户目录里落盘的全部文字。
+fn persisted(dir: &Path) -> String {
+    std::fs::read_dir(dir)
+        .unwrap()
+        .map(|entry| std::fs::read_to_string(entry.unwrap().path()).unwrap())
+        .collect()
 }
 fn privacy(router: &mut Router, id: u64, private: bool) {
     router.handle(ClientMessage::Privacy {
@@ -79,12 +84,12 @@ fn privacy_boundaries_discard_passthrough_composition_and_learning_chain() {
     privacy(&mut router, 1, false);
     text(&mut router, 1, "kaifa ");
     close(&mut router, 1);
-    let log = std::fs::read_to_string(path.join("input-log.jsonl")).unwrap();
+    let saved = persisted(&path);
     assert!(
-        !log.contains("SECRET") && !log.contains("nihao") && !log.contains("你好"),
-        "{log}"
+        !saved.contains("SECRET") && !saved.contains("nihao") && !saved.contains("你好"),
+        "{saved}"
     );
-    assert!(log.contains("开发"));
+    assert!(saved.contains("开发"));
     let learner = FrequencyLearner::from_path(path.join("user.tsv")).unwrap();
     assert_eq!(learner.weight("你好"), 0);
     assert_eq!(learner.weight("开发"), 1);
@@ -114,15 +119,15 @@ fn suspended_privacy_changes_discard_only_that_context() {
     assert_eq!(commit(&mut router, 2).as_deref(), Some("kaifa"));
     close(&mut router, 1);
     close(&mut router, 2);
-    let log = std::fs::read_to_string(path.join("input-log.jsonl")).unwrap();
-    assert!(!log.contains("SECRET") && !log.contains("你好"));
+    let saved = persisted(&path);
+    assert!(!saved.contains("SECRET") && !saved.contains("你好"));
     let learner = FrequencyLearner::from_path(path.join("user.tsv")).unwrap();
     assert_eq!(learner.user_ngram().unwrap().pair(Some("你好"), "开发"), 0);
     drop(router);
     std::fs::remove_dir_all(path).unwrap();
 }
 #[test]
-fn switching_privacy_contexts_preserves_both_compositions_and_close_logs_normal_only() {
+fn switching_privacy_contexts_preserves_both_compositions_and_saves_no_private_text() {
     let (mut router, path) = setup();
     open(&mut router, 1, true);
     open(&mut router, 2, false);
@@ -137,12 +142,11 @@ fn switching_privacy_contexts_preserves_both_compositions_and_close_logs_normal_
     close(&mut router, 2);
     close(&mut router, 1);
     drop(router); // 退出时剩余的挂起/活动会话也需刷新。
-    let log = std::fs::read_to_string(path.join("input-log.jsonl")).unwrap();
+    let saved = persisted(&path);
     assert!(
-        log.contains("NORMALBUFFERA") && log.contains("NORMALBUFFERB"),
-        "{log}"
+        !saved.contains("SECRET") && !saved.contains("nihao"),
+        "{saved}"
     );
-    assert!(!log.contains("SECRET") && !log.contains("nihao"), "{log}");
     std::fs::remove_dir_all(path).unwrap();
 }
 
@@ -163,8 +167,8 @@ fn capability_events_preserve_empty_input_learning_and_suppress_sensitive_persis
     capability(&mut router, false, false, false);
     assert_eq!(commit(&mut router, 1), None);
     close(&mut router, 1);
-    let log = std::fs::read_to_string(path.join("input-log.jsonl")).unwrap();
-    assert!(log.contains("开发") && !log.contains("SECRET") && !log.contains("你好"));
+    let saved = persisted(&path);
+    assert!(saved.contains("开发") && !saved.contains("SECRET") && !saved.contains("你好"));
     let learner = FrequencyLearner::from_path(path.join("user.tsv")).unwrap();
     assert_eq!(learner.weight("开发"), 1);
     assert_eq!(learner.weight("你好"), 0);

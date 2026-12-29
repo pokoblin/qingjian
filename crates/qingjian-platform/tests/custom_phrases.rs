@@ -106,23 +106,6 @@ fn legacy_toml_phrases_auto_migrate_while_keeping_bad_entries_and_comments() {
 }
 
 #[test]
-fn custom_log_source_preserves_existing_shortcut_encoding() {
-    use qingjian_core::InputSource;
-    assert_eq!(
-        serde_json::to_string(&InputSource::Custom).unwrap(),
-        "\"custom\""
-    );
-    assert_eq!(
-        serde_json::from_str::<InputSource>("\"custom\"").unwrap(),
-        InputSource::Custom
-    );
-    assert_eq!(
-        serde_json::from_str::<InputSource>("\"shortcut\"").unwrap(),
-        InputSource::Shortcut
-    );
-}
-
-#[test]
 fn exported_phrases_toml_and_tsv_import_back_and_configs_are_refused() {
     let phrases = vec![
         CustomPhrase {

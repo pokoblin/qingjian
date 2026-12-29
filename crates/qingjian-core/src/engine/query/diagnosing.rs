@@ -68,7 +68,7 @@ impl Engine {
                 char_emission(table, patterns, start, text, syllables)
             })
         };
-        // 格子名额与真搜索一致（回放调参改了 `search_limits` 时诊断也跟着）
+        // 格子名额与真搜索一致（评测调参改了 `search_limits` 时诊断也跟着）
         let input = sentence::SearchInput::new(
             &dictionaries,
             &*self.language_model,

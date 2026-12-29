@@ -482,28 +482,6 @@ fn trigger_key_validation() {
     assert!(!engine.aux_trigger(';'));
 }
 
-/// 输入日志按实际敲键记：拼音 + 触发键 + 码段一条键串，replay 逐键重喂不需要特殊逻辑；
-/// 学习键仍是拼音段的全拼，码段与触发键不在里面。
-#[test]
-fn the_input_log_records_the_trigger_and_the_code() {
-    let entries = Arc::new(Mutex::new(Vec::new()));
-    let mut engine = aux_engine().with_input_logger(Box::new(MemoryLogger(entries.clone())));
-    engine.set_input("kaifa");
-    engine.enter_aux();
-    engine.push_aux_code('k');
-    engine.push_aux_code('f');
-    let candidate = engine.query().unwrap().candidates.items[0].clone();
-    assert_eq!(candidate.text, "开发");
-    engine.commit(&candidate);
-    let entries = entries.lock().unwrap();
-    let InputLogEntry::Commit(commit) = &entries[0] else {
-        panic!("expected a commit");
-    };
-    assert_eq!(commit.keys, "kaifa;kf");
-    assert_eq!(commit.scope, "kaifa");
-    assert_eq!(commit.pinyin, "kai'fa");
-}
-
 /// 码段一个码都对不上时，把它当成「要哪个字」的提示：拆字能指到那个字的候选排前面。
 ///
 /// `chefu` 拆成 车 + 甫 得到「辅」。样例词库里没有含「辅」的词，所以这里验的是两件事：

@@ -43,14 +43,14 @@ if let Some(code) = self.code {
 三条理由：
 
 1. **现成的先例。** `query/mod.rs:103-129` 那个「第一个字母都切不动」的分支已经在返回
-   `segmentations: Vec::new()` + `tail: keys` 的 `Query`，下游（`Engine::annotate`、输入日志、
+   `segmentations: Vec::new()` + `tail: keys` 的 `Query`，下游（`Engine::annotate`、
    `note_displayed`、各壳渲染）本来就吃得下「无切分」的 `Query`。五笔复用这个形状，不新造结果类型。
 2. **不该开的开关变成天然不存在**，而不是散落一地的 `if wubi`。沿用现有套路
    （`engine/correcting.rs:9` 对双拼直接返回 `None`、`engine/setup.rs:70` 的 `modes()` 返回 `ModeKeys::LETTERLESS`），
    在一个集中判断里关掉：整句 / Viterbi、神经重排、模糊音、拼写纠错与词图敲错边、中英混输、简拼、
    v / u / i 前缀快捷键（**`v` 与 `i` 在五笔里是字根键，必须让位**）。
 3. **青简的产品特色全部自动保留。** `Learner`（词频 / 用户词 / 选择学习）、`Translator` + `Glossary` 释义、
-   生词本 `VocabularyBook`、CEFR / JLPT 等级、`InputLog`、`UsageStats` 都按「上屏的词」工作，与输入方案无关。
+   生词本 `VocabularyBook`、CEFR / JLPT 等级、`UsageStats` 都按「上屏的词」工作，与输入方案无关。
    **五笔用户照样有候选旁的译文与生词统计**——这是「Core 才是青简」换来的好处，也是这个功能的卖点。
 
 ### 数据层：静态全量码表，不做运行时取码

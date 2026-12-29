@@ -127,19 +127,15 @@ impl Router {
         }
     }
 
-    /// 打分器接到 Engine 上（后台加载完成，或测试直接注入）：日志补一条会话信息，正在组句就补这一轮的重排。
+    /// 打分器接到 Engine 上（后台加载完成，或测试直接注入）：正在组句就补这一轮的重排。
     pub fn attach_sentence_scorer(&mut self, scorer: Box<dyn SentenceScorer>) {
         self.engine.set_async_sentence_scorer(Some(scorer));
-        // 模型上线了：日志里补一条会话信息，之后的条目知道重排开着
-        self.engine.log_session(env!("CARGO_PKG_VERSION"), "linux");
         self.rescore_current_round();
     }
 
-    /// 选词模型接到 Engine 上（后台加载完成，或测试直接注入）：日志补一条会话信息，正在组句就补这一轮的重排。
+    /// 选词模型接到 Engine 上（后台加载完成，或测试直接注入）：正在组句就补这一轮的重排。
     pub fn attach_choice_model(&mut self, model: Arc<dyn ChoiceModel>) {
         self.engine.set_choice_model(Some(model));
-        // 模型上线了：日志里补一条会话信息，之后的条目知道重排开着
-        self.engine.log_session(env!("CARGO_PKG_VERSION"), "linux");
         self.rescore_current_round();
     }
 

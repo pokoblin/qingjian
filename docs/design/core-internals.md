@@ -25,7 +25,7 @@
 ### 三条对移植与并发都要紧的性质
 
 - **注入的 trait 全部 `Send`，缺省实现全是空操作**（`Translator` / `Learner` / `Predictor` / `LanguageModel` /
-  `SentenceScorer` / `InputLogger` / `UsageMeter` / `VocabularyTracker` / `GlossFiller`；辅码表 `AuxCodeLookup` 要多处共享，是 `Send + Sync`）。
+  `SentenceScorer` / `UsageMeter` / `VocabularyTracker` / `GlossFiller`；辅码表 `AuxCodeLookup` 要多处共享，是 `Send + Sync`）。
   所以 CLI 和单元测试不需要真实词库、不联网、不落盘也能跑完整条查询路径——这是整个架构最值钱的一处设计。
 - **`Engine` 是 `Send`、不是 `Sync`。** 内部可变那组让 `&Engine` 不能在两条线程上同时用，但整个 Engine 可以交给另一条线程。
   三个壳都是「一条线程独占，别的线程发消息过来」：
@@ -92,7 +92,7 @@ Engine::query()      engine/query/mod.rs，最热的一条路
       ├─ insert_shortcuts / insert_emoji   emoji、颜文字、符号三张表按各自名额配在对应的词后面
       │
       ▼
-query() 收尾          aux_segment；insert_custom_phrases（辅码态不出）；写 last_query 摘要给输入日志；
+query() 收尾          aux_segment；insert_custom_phrases（辅码态不出）；写 last_query 摘要；
                      繁体开着时 Chinese / Sentence / Cloud 候选过 OpenCC，繁→简记进 traditional_map
       │
       ▼
@@ -106,7 +106,7 @@ Engine::annotate()   Translator 查本地释义 → Translation{senses}
 ```
 
 形码那条路不经过切分、纠错与整句（编码不需要切，没有简拼与模糊音，一处编辑的纠错也不适用），
-但译词标注、生词记录、输入日志、选择学习与个人 n-gram 都按上屏的词工作，与拼音共用；取舍见 [plan/wubi.md](../plan/wubi.md)。
+但译词标注、生词记录、选择学习与个人 n-gram 都按上屏的词工作，与拼音共用；取舍见 [plan/wubi.md](../plan/wubi.md)。
 辅码的触发、过滤与学习语义见 [aux-code.md](aux-code.md)。
 各层常数为什么是这些值，见 [architecture.md](architecture.md)「Core 的关键技术决定」与 [notes/constant-sweep.md](../notes/constant-sweep.md)。
 
@@ -147,7 +147,7 @@ commit(candidate)
  │    Shortcut / Custom         不学习
  ├─ apply_retraction           删光重打换了个词：上一次记的词频、选择、转移、敲错全部退回
  ├─ record_typo                接受的 (敲的, 要的) 音节对 ──► user-typos.tsv
- ├─ log_commit                 input-log.jsonl 一行（键按原样记，辅码态把触发键与码段接在后面）
+ ├─ record_exposures           这一页看过的译词计入生词本
  ├─ meter_commit               汉字 / 词数、首选、键数与打字时长 ──► usage-hourly.tsv
  ├─ vocabulary.record_commit   带译词的中文候选记「上屏过」──► user-vocab.tsv
  ├─ gloss_filler               词库有、释义表没有的词交给后台问云端，回来写进个人释义表
@@ -177,7 +177,7 @@ commit(candidate)
 | 词库前缀记忆化 | 模式 → 命中 | 单次查询内的局部 `HashMap` |
 | `neural_cache`（`rescoring::NeuralCache`） | 前文 + 整句文本 → 神经分；外加「等着送后台」的文本 | 前文变了整张清 |
 | `last_rescored` | 这次查询有没有动用神经分 | 每次查询开头复位 |
-| `last_query`（`QuerySnapshot`） | 上一次查询的摘要：scope、切分、前 32 个候选 | 每次查询覆盖；给输入日志接上「看到了什么」与「选了什么」 |
+| `last_query`（`QuerySnapshot`） | 上一次查询的摘要：scope、切分、前 32 个候选 | 每次查询覆盖；上屏时取「看到了什么」与切分 |
 | `traditional_map` | 繁体候选文本 → 原简体 | 组句清空 / 原样上屏 / `discard_input` 时清；上屏与删词靠它把学习记回简体 |
 | `lm` 的 CSR bigram | — | 只读，随 `.qj` mmap |
 

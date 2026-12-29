@@ -162,7 +162,7 @@ pub struct Args {
     #[arg(long)]
     pub fourteen_key: bool,
 
-    /// 形码：码表 TSV（`词\t编码\t词频`，按 86 五笔记日志、按键规则全关）或方案目录（`scheme.toml` + 码表）。
+    /// 形码：码表 TSV（`词\t编码\t词频`，按 86 五笔算、按键规则全关）或方案目录（`scheme.toml` + 码表）。
     /// 给了就开着形码；`--wubi` 是旧写法
     #[arg(long, alias = "wubi", value_name = "码表或方案目录")]
     pub code: Option<PathBuf>,
@@ -183,7 +183,7 @@ pub struct Args {
     #[arg(long)]
     pub neural_context: Option<usize>,
 
-    /// 试验：回放时用知意的选词模型重排第一页候选（解压的 safetensors 模型目录）；`--png` 出图时与 macOS 壳一样接到引擎的选词重排上
+    /// 试验：整句评测时用知意的选词模型重排第一页候选（解压的 safetensors 模型目录）；`--png` 出图时与 macOS 壳一样接到引擎的选词重排上
     #[arg(long)]
     pub zhiyi: Option<PathBuf>,
 
@@ -260,30 +260,8 @@ pub struct Args {
     #[arg(long)]
     pub png_context: Option<String>,
 
-    /// 回放评测：读输入日志（input-log.jsonl），把每次上屏时的键重新喂给引擎，算首选命中率等指标。只在内存里学习，不写任何文件
-    #[arg(long)]
-    pub replay: Option<PathBuf>,
-
-    /// 从输入日志挖词库缺词：上屏文字按语言模型切词，连续单字段与「模型认识、词库没有」的词
-    /// 按出现次数列成 `词\t拼音\t次数` 清单，人工过目后并进词库；只读日志，不写任何文件
-    #[arg(long, conflicts_with_all = ["replay", "eval_text", "eval_cold"])]
-    pub mine_log: Option<PathBuf>,
-
-    /// 挖词的最低出现次数（配 --mine-log，缺省 2）
-    #[arg(long, default_value_t = 2, requires = "mine_log")]
-    pub mine_min_count: u32,
-
-    /// 挖词的最长字数（配 --mine-log，缺省 6）
-    #[arg(long, default_value_t = 6, requires = "mine_log")]
-    pub mine_max_chars: usize,
-
-    /// 把过阈值的**全拼**行直接并进用户词（配 --mine-log）：给了 --user-dict 写回同目录的
-    /// user-words.tsv，不给则只打印预演；简拼行单独列出等人工补读音
-    #[arg(long, requires = "mine_log")]
-    pub mine_apply: bool,
-
     /// 按读音核对用户词（配 --user-dict）：逐条列出读音与主词库对不上的用户词，只读、不写文件
-    #[arg(long, conflicts_with_all = ["mine_log", "replay", "eval_text", "eval_cold"])]
+    #[arg(long, conflicts_with_all = ["eval_text", "eval_cold"])]
     pub check_user_words: bool,
 
     /// 把核对不过的用户词删掉并落盘（配 --check-user-words，落盘目标由 --user-dict 指定）；
@@ -293,14 +271,14 @@ pub struct Args {
 
     /// 导入无读音词表（每行 `词`、`词<Tab>词频` 或 `词<Tab>读音[<Tab>词频]`）：读音按 --dict、--extra-dict 与随包领域词库取，一个词一条；
     /// 只读、不写文件，配 --import-to 才落盘
-    #[arg(long, value_name = "词表", conflicts_with_all = ["mine_log", "replay", "eval_text", "eval_cold", "check_user_words", "aux_query"])]
+    #[arg(long, value_name = "词表", conflicts_with_all = ["eval_text", "eval_cold", "check_user_words", "aux_query"])]
     pub import_words: Option<PathBuf>,
 
     /// 落盘目录（配 --import-words）：写 `<词表主干>.qj`，与设置页导入同一套命名
     #[arg(long, requires = "import_words")]
     pub import_to: Option<PathBuf>,
 
-    /// 回放 / 整句评测时打印前 N 条没命中首选的例子
+    /// 整句评测时打印前 N 条没命中首选的例子
     #[arg(long, default_value_t = 20)]
     pub misses: usize,
 
@@ -336,7 +314,7 @@ pub struct Args {
     pub check_char_coverage: bool,
 
     /// 冷启动字词评测：读取 JSONL，不加载个人配置或个人学习文件
-    #[arg(long, requires = "cold_output", conflicts_with_all = ["user_dict", "config", "predict", "replay", "eval_text", "english_mode", "shuangpin", "code", "aux_table", "tune", "fuzzy", "inputs", "neural_async", "mine_log", "check_user_words", "import_words"])]
+    #[arg(long, requires = "cold_output", conflicts_with_all = ["user_dict", "config", "predict", "eval_text", "english_mode", "shuangpin", "code", "aux_table", "tune", "fuzzy", "inputs", "neural_async", "check_user_words", "import_words"])]
     pub eval_cold: Option<PathBuf>,
 
     /// 冷启动逐词结果 JSONL（拒绝覆盖）

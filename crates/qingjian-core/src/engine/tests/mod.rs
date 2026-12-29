@@ -353,15 +353,6 @@ impl UsageMeter for MemoryMeter {
     }
 }
 
-/// 把输入日志条目攒起来的假落盘方。
-struct MemoryLogger(Arc<Mutex<Vec<InputLogEntry>>>);
-
-impl InputLogger for MemoryLogger {
-    fn record(&mut self, entry: InputLogEntry) {
-        self.0.lock().unwrap().push(entry);
-    }
-}
-
 struct SentenceModel;
 
 impl LanguageModel for SentenceModel {

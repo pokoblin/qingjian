@@ -1,4 +1,4 @@
-//! 诊断与日志：「关于」页的诊断信息（密钥抹掉）、输入日志开关与清空、打开外部程序。
+//! 诊断与日志：「关于」页的诊断信息（密钥抹掉）、打开外部程序。
 
 use super::*;
 
@@ -29,15 +29,6 @@ impl Host {
         }
         let languages: Vec<&str> = self.languages.iter().map(|l| l.code()).collect();
         let _ = writeln!(out, "释义表：{}", languages.join(" "));
-        let _ = writeln!(
-            out,
-            "输入日志：{}",
-            match Self::input_log_path() {
-                Some(path) if self.input_log_enabled == Some(true) =>
-                    format!("开，{} 行", InputLog::line_count(&path)),
-                _ => "关".to_owned(),
-            }
-        );
         let usage = self.engine.usage_summary();
         let _ = writeln!(
             out,
@@ -77,43 +68,6 @@ impl Host {
             }
         }
         out
-    }
-
-    /// 输入日志文件的路径（`records/input-log.jsonl`）。
-    pub fn input_log_path() -> Option<PathBuf> {
-        paths::user_dirs().map(|dirs| dirs.input_log())
-    }
-
-    /// 按开关接上 / 拆掉输入日志。
-    pub(super) fn open_input_log(&mut self, enabled: bool) {
-        match Self::input_log_path().filter(|_| enabled) {
-            Some(path) => {
-                tracing::info!(path = %path.display(), "输入日志开着");
-                self.engine.set_input_logger(Box::new(InputLog::open(path)));
-                let version = self.version.clone();
-                self.engine.log_session(&version, "macos");
-            }
-            None => self.engine.set_input_logger(Box::new(NoInputLogger)),
-        }
-    }
-
-    pub(super) fn clear_input_log(&mut self) {
-        let Some(path) = Self::input_log_path() else {
-            return;
-        };
-        self.engine.set_input_logger(Box::new(NoInputLogger));
-        match InputLog::clear(&path) {
-            Ok(()) => {
-                tracing::info!(path = %path.display(), "输入日志已清空");
-                self.preferences.set_status("输入日志已清空");
-            }
-            Err(error) => {
-                tracing::warn!(%error, "输入日志清空失败");
-                self.preferences.set_status("输入日志清空失败，见日志");
-            }
-        }
-        let enabled = self.input_log_enabled.unwrap_or(false);
-        self.open_input_log(enabled);
     }
 }
 

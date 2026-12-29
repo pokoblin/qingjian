@@ -41,8 +41,6 @@ impl Engine {
     /// 光标停在拼音中间时只按光标前的那段算候选（`ni|hao` 出 你），光标后的拼音留着，
     /// 上屏之后接着组句；见 [`crate::Composition::scope`]。
     pub fn query(&self) -> Result<Query, ParseError> {
-        self.last_rescored.set(false);
-        self.last_choice.set(None);
         self.last_choice_scores.borrow_mut().clear();
         self.corrected_alternates.borrow_mut().clear();
         let mut direct_aux = self.direct_aux_consumptions.borrow_mut();
@@ -136,7 +134,7 @@ impl Engine {
         // 最后再兜底对齐一次 `[general] english_min_position`，避免设定第 7 位却滑到第 6 位。
         self.place_english(&mut query.candidates.items);
         query.spelled = result::spelling_for(&query.segmentations, query.candidates.items.first());
-        // 给输入日志留个摘要：上屏时才知道选了什么，这里才知道看到了什么
+        // 给上屏留个摘要：上屏时才知道选了什么，这里才知道看到了什么
         // 九宫格没有切分，拼音取拼音行（首选读到的写法），云联想也用它问
         let pinyin = match (&query.correction, &query.typed_display) {
             (Some(correction), _) => correction.segmentation.joined("'"),
@@ -146,12 +144,11 @@ impl Engine {
         *self.last_query.borrow_mut() = Some(QuerySnapshot {
             scope: self.composition.scope().to_owned(),
             pinyin,
-            corrected: query.correction.is_some(),
             candidates: query
                 .candidates
                 .items
                 .iter()
-                // 输入日志不记通讯录里的名字
+                // 不留通讯录里的名字
                 .filter(|c| !self.is_private_name(&c.text))
                 .take(QuerySnapshot::MAX_CANDIDATES)
                 .map(|c| c.text.clone())
@@ -167,13 +164,9 @@ impl Engine {
                 .iter()
                 .find(|c| matches!(c.kind, CandidateKind::Sentence | CandidateKind::Generated))
                 .map(|c| c.text.clone()),
-            rescored: self.last_rescored.get(),
-            choice: self.last_choice.get(),
-            // 剪贴板不会进日志：判定只看键串里有没有 cb，不读剪贴板
-            clipboard: crate::shortcut::clipboard::requested(self.composition.scope()),
         });
         // 繁体输出：出 Core 的最后一步才换，并记下「繁体 → 简体」给上屏还原用。
-        // 放在输入日志摘要之后，日志与学习数据一律记简体
+        // 放在摘要之后，摘要与学习数据一律记简体
         self.traditional.apply(&mut query.candidates);
         Ok(query)
     }

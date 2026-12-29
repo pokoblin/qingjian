@@ -48,11 +48,6 @@ pub fn log_dir() -> Option<PathBuf> {
     }
 }
 
-/// 输入日志（每次上屏一行）。
-pub fn input_log() -> Option<PathBuf> {
-    user_dirs().map(|dirs| dirs.input_log())
-}
-
 /// macOS 上找随包数据的几个 `Resources` 目录，按先后试：自己所在的 .app 往外每一层（设置程序装在
 /// `Qingjian.app/Contents/Applications/` 里，数据在外层），再是装好的输入法。别的平台为空，走 `bundled_resource`。
 pub fn mac_resources() -> Vec<PathBuf> {

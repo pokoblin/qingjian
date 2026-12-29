@@ -22,21 +22,16 @@ impl Router {
     /// 整页翻 `step`，高亮落到目标页第一个候选；矩阵展开着时默认一次翻一屏，开启 `grid_page_keys_by_row` 时逐行移动（与 macOS 壳的 `turn_page` 一致）。
     /// 开了「翻页键展开」（`RouterConfig::page_keys_expand`）时单行先展开，高亮移到上 / 下一行，与 `↓` 展开同一套。
     pub(in crate::dispatch) fn page(&mut self, step: isize) {
-        let moved = if self.grid.is_some() {
-            Some(if self.config.grid_page_keys_by_row {
-                self.shift_grid_rows(step)
+        if self.grid.is_some() {
+            if self.config.grid_page_keys_by_row {
+                self.shift_grid_rows(step);
             } else {
-                self.move_screens(step)
-            })
-        } else if self.config.page_keys_expand() {
-            Some(self.shift_grid_rows(step))
-        } else {
-            None
-        };
-        if let Some(moved) = moved {
-            if moved {
-                self.engine.note_page_turn();
+                self.move_screens(step);
             }
+            return;
+        }
+        if self.config.page_keys_expand() {
+            self.shift_grid_rows(step);
             return;
         }
         let count = self.candidate_count();
@@ -50,7 +45,6 @@ impl Router {
         let target = (current + step).clamp(0, page_count as isize - 1) as usize;
         if target != current as usize {
             self.navigated = true;
-            self.engine.note_page_turn();
         }
         self.highlight = (target * page_size).min(count - 1);
     }

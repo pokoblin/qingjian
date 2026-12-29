@@ -5,7 +5,7 @@
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-/// 缺省半衰期（天）：90 天不用，计数减半。回放调参可用 `--tune decay-days=` 覆盖，0 为不衰减。
+/// 缺省半衰期（天）：90 天不用，计数减半。评测调参可用 `--tune decay-days=` 覆盖，0 为不衰减。
 pub const DEFAULT_HALF_LIFE_DAYS: f64 = 90.0;
 
 /// 冷了多少天算是「真的不用了」：落盘时把最近使用日在这一年之外的条目清出。

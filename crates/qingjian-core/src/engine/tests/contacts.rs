@@ -1,9 +1,8 @@
 //! 通讯录：名字并进查词、整段对得上时进第一页，上屏不学、不记，不发给云端。
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
 
-use super::{CountingLearner, EchoPredictor, MemoryLogger};
+use super::{CountingLearner, EchoPredictor};
 use crate::shuangpin::Scheme;
 use crate::{CandidateKind, Contact, Engine};
 use qingjian_dictionary::Dictionary;
@@ -63,11 +62,8 @@ fn a_name_that_is_also_a_word_shows_once() {
 }
 
 #[test]
-fn committing_a_name_learns_and_logs_nothing() {
-    let log = Arc::new(Mutex::new(Vec::new()));
-    let mut engine = engine()
-        .with_learner(Box::new(CountingLearner(HashMap::new())))
-        .with_input_logger(Box::new(MemoryLogger(log.clone())));
+fn committing_a_name_learns_nothing() {
+    let mut engine = engine().with_learner(Box::new(CountingLearner(HashMap::new())));
     let pick = |engine: &mut Engine, input: &str, text: &str| {
         engine.set_input(input);
         let candidate = engine
@@ -82,11 +78,8 @@ fn committing_a_name_learns_and_logs_nothing() {
     };
     assert_eq!(pick(&mut engine, "zhangwei", "张伟"), "张伟");
     assert_eq!(engine.learner().weight("张伟"), 0);
-    assert!(log.lock().unwrap().is_empty());
     pick(&mut engine, "zhongwen", "中文");
     assert_eq!(engine.learner().weight("中文"), 1);
-    let logged = format!("{:?}", log.lock().unwrap());
-    assert!(!logged.contains("张伟"), "{logged}");
 }
 
 #[test]
@@ -137,14 +130,11 @@ fn single_char_contact_marks_without_reordering_candidates() {
 }
 
 #[test]
-fn single_char_contact_is_still_learned_and_logged() {
-    // 单字联系人（「爸」）是常用字：只给人头标与电话，学习与输入日志照常
+fn single_char_contact_is_still_learned() {
+    // 单字联系人（「爸」）是常用字：只给人头标与电话，学习照常
     let dict =
         Dictionary::parse("吧\tba\t50000\n把\tba\t40000\n八\tba\t30000\n爸\tba\t1000\n").unwrap();
-    let log = Arc::new(Mutex::new(Vec::new()));
-    let mut engine = Engine::new(dict)
-        .with_learner(Box::new(CountingLearner(HashMap::new())))
-        .with_input_logger(Box::new(MemoryLogger(log.clone())));
+    let mut engine = Engine::new(dict).with_learner(Box::new(CountingLearner(HashMap::new())));
     engine.set_contacts(&[Contact {
         name: "爸".into(),
         details: vec!["13800138001".into()],
@@ -161,6 +151,4 @@ fn single_char_contact_is_still_learned_and_logged() {
     assert_eq!(engine.commit(&candidate), "爸");
     assert!(engine.is_contact("爸"));
     assert_eq!(engine.learner().weight("爸"), 1);
-    let logged = format!("{:?}", log.lock().unwrap());
-    assert!(logged.contains("爸"), "{logged}");
 }

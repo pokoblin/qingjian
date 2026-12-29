@@ -106,7 +106,7 @@ CLAUDE.md 只保留目录地图与规则，这里按 crate / app / tool 记读�
 - 两个开关：`set_code_scheme`（码表 + 按键规则 + 日志键）与 `set_phonetic`，在 `query_inner` 进切分之前分派。形码候选 `syllables` 为空、上屏吃掉整段作用域。
 - 混输是「拼音那条 Query 前面插上形码候选」：编码打全的形码词在前、拼音居中、只命中前缀的形码词垫后（一律形码在前的话 `kai` 首选会变成编码 `kaik` 的词）；码长以内不做拼写纠错。
 - 自动上屏与顶字：纯形码用 `auto_commit` / `top`，混输单独用 `mixed_auto_commit` / `mixed_top`（缺省关）；五笔恰好 4 码才判唯一。`composing_code()` 只认纯形码，壳据此让标点先上屏高亮候选、空码时清掉编码。
-- 纯形码下拼音那套靠 `ModeKeys::LETTERLESS` 与 `active_correction` 返回 `None` 关掉；译词、生词、输入日志与学习照常。
+- 纯形码下拼音那套靠 `ModeKeys::LETTERLESS` 与 `active_correction` 返回 `None` 关掉；译词、生词与学习照常。
 
 **辅码**（`engine/aux_code.rs`、`engine/query/direct_aux/`，设计见 `docs/design/aux-code.md`）
 
@@ -120,7 +120,7 @@ CLAUDE.md 只保留目录地图与规则，这里按 crate / app / tool 记读�
 
 **繁体输出**（`traditional`，`[general] traditional_variant`：`off` / `taiwan` / `hongkong` / `standard`）
 
-- 只在 `Engine::query` 出口换字形并记「繁体 → 简体」，`commit` / `annotate` / `forget` 按表还原，所以词库、词频、用户词、输入日志一律是简体；云端词走 `convert_remember`。
+- 只在 `Engine::query` 出口换字形并记「繁体 → 简体」，`commit` / `annotate` / `forget` 按表还原，所以词库、词频、用户词一律是简体；云端词走 `convert_remember`。
 - 换新键名是为了退回旧版本时旧版只认布尔、不会整个配置解析失败；旧键 `traditional = true` 读成 taiwan。字典由 `ferrous-opencc` 编译期编进产物。
 
 **自定义短语与快捷写法**
@@ -172,11 +172,11 @@ CLAUDE.md 只保留目录地图与规则，这里按 crate / app / tool 记读�
 - 按词跳 `hold_next_word`（`[shortcut] next_word`）与按音节首字母跳光标 `move_cursor_to_syllable`（`[shortcut] syllable_jump`）：Windows DLL 只在组句中把当前用得上的 `Ctrl + 字母` 动态登记为保留键、
   退出组句立即撤掉，免得 Electron / QQ 在 `OnTestKeyDown` 层抢走 `Ctrl+Z` / `Ctrl+V`。
 - 候选右键改译文：手工修改用平台原生输入框收文字，`set_candidate_translation` 写个人释义表；模型重生成（`request_candidate_translation`）只替换第一条译词，原有读音与后续释义保留。私密输入、没选学习语言或没接 Predictor 时不发。
-- 通讯录（`contacts/`，设计见 `docs/design/contacts.md`）：名字收成只够进整句词图的小词库，查询末尾把整段对得上的名字挪到第二位；上屏名字时学习与输入日志静音，云联想请求去掉名字。
+- 通讯录（`contacts/`，设计见 `docs/design/contacts.md`）：名字收成只够进整句词图的小词库，查询末尾把整段对得上的名字挪到第二位；上屏名字时学习静音，云联想请求去掉名字。
 - `EngineSession` 是可挂起的输入状态（组句、标点、历史、学习链），`swap_session` 在同一个引擎里交换，共用词库与落盘服务；`discard_input` 用于隐私能力变化时无痕清理，`set_private` 只切写入开关。
 - 异步预测按请求序号存待处理状态：组句请求与翻译请求各只留最新一条，旧请求与清空输入后的结果丢弃。
 - `raw_preedit()` 只读返回未上屏组合与字节光标，与 `take_raw()` 共用文本生成，不查候选、不学习、不记日志。
-- 语音：结果一律经 `Engine::commit_voice` 上屏（转繁体、记历史与输入日志，不记词频）；系统识别器留在各平台壳里。滑行：`SwipeDecoder` 解出的字母由壳像点按一样逐个送进组句。两者设计见 `docs/design/voice-and-swipe.md`。
+- 语音：结果一律经 `Engine::commit_voice` 上屏（转繁体、记历史，不记词频）；系统识别器留在各平台壳里。滑行：`SwipeDecoder` 解出的字母由壳像点按一样逐个送进组句。两者设计见 `docs/design/voice-and-swipe.md`。
 - 剪贴板与手机端用到的纯文字工具：`sentence::text_pieces`（拆词，拼起来正好是原文）、`otp::detect`（验证码，只有带明确标签的才能用来排除剪贴板历史）、`email::email_completions`、`calculation::calculation_completions`、
   `emoji::skin_tone_variants`、`code::looks_like_code` / `highlight`。
 
@@ -216,7 +216,6 @@ CLAUDE.md 只保留目录地图与规则，这里按 crate / app / tool 记读�
   左列部首的笔顺（`stroke/mod.rs` 的 `RADICALS`）必须与笔顺表一致，有测试比对。笔画模式下不走纠错、辅码、问字与联网预测。
 - 九宫格 / 十四键的模糊音与中英混输在 `engine/query/nine_key/{fuzzy,english}.rs`：模糊音按键盘增量建表，拼音行与上屏消耗沿 DAG 对齐，保证模糊音节长度与键数不等时（`94` 对 `zhi`）精确消耗输入键。
 - 时间衰减（`frequency_learner/decay.rs`）只用在排序权重上，记录本身冷了一年（`COLD_DAYS`）才清；最近使用日记在 `*-days.tsv` 侧车里，主表保持旧格式，旧版本读到新文件不丢数据。`--tune decay-days=` 可覆盖半衰期。
-- `InputLog`（`input-log.jsonl`，`[general] input_log` 缺省开，只写本机）：每次上屏一行，给离线回放评测与个人模型用。
 - `UsageStats`（`usage-hourly.tsv`）：每次上屏当场追加一行，读时同一时段相加，行数多了才整理重写；0.2.2 以前的 `usage.tsv` 照读不写，降级回老版本两份不冲突。
   壳把输入引到自己的工具框时 `Engine::set_metered(false)`。派生数统一在 `usage_stats::figures`，PC 设置与安卓 App 都只调这里，以后多端同步按同一口径。
 - `VocabularyBook`（`user-vocab.tsv`、时间线 `vocab-log.tsv`）：生词本，例句由 Core `ExampleCollector` 攒、整句经 `qingjian-predict` 的整段翻译线程补译。
@@ -330,7 +329,7 @@ CLAUDE.md 只保留目录地图与规则，这里按 crate / app / tool 记读�
   只在组句时拿走的组合键（单字模式、按词跳、以词定字）的有效值由 `ShortcutConfig::single_chars_key` / `next_word_key` / `pick_char_key` 给，三个桌面壳共用：撞上别的组合键或「译词修饰键 + 数字」时让给对方，以词定字另让开单字模式、按词跳与所有翻页键。
 - 输入方案是两条独立的轴：拼音侧 `[general] scheme`（全拼 / 双拼九套 / 用户双拼 / 大千注音 / 关）与形码侧 `[general] code`，都开就是混输。分两条轴是因为单选的 `scheme` 表达不了混输；旧键（`shuangpin` / `zhuyin` / `scheme = "wubi86"`、`wubi`）都还在读、文件不自动改写。
 - 方案发现：`code_schemes`（形码）与 `shuangpin_schemes`（用户双拼，`type = "shuangpin"`）共用 `schemes/<id>/scheme.toml`；随包方案目录由壳给，同 id 的用户方案盖过随包的。
-  用户在设置里改的规则存 `[code.<id>]`，盖过 `scheme.toml`。id 不能撞拼音侧写法与日志里的 `wubi`，因为输入日志把两侧拼成 `<拼音>+<形码键>`。内置九套双拼仍编在 Core 里，回放与 CLI 不依赖外部文件。
+  用户在设置里改的规则存 `[code.<id>]`，盖过 `scheme.toml`。id 不能撞拼音侧写法与引擎里 86 五笔的 `wubi`。内置九套双拼仍编在 Core 里，CLI 不依赖外部文件。
 - `SchemeSlot` 是壳持有的「装着哪套」：热加载时码表文件没变就不重读（多半改的是别的设置，8.9 万条每次重读白花），只改规则走 `set_code_rules`；`prepare` 可在后台查找与加载，`apply_prepared` 不碰文件系统。用户方案的名字也由它给（`scheme_label`）。
 - 词库开关：屏蔽词独立存于配置同目录 `blocked-words.tsv`（词、`exact` / `contains` 两列，自定义短语不受影响；`exact` 只挡这一个词、不分大小写，见 `BlockedWord`；按简体比，在转繁体之前过滤；读到 `[dictionaries] blocked` 就并进来再移走，文件读不了时拒绝保存）；`[dictionaries] base = false` 时基础词库只出单字（字与读音只在基础词库里，整本摘掉就打不出字；单独一项而不进 `disabled`，因为用户词库也可能叫 base）。四个壳在装配与热重载两处各调一次。
 - `UserDirs`：三个桌面平台共用的用户目录布局（`learning/`、`records/`、`custom/`，本机根下 `clipboard/`、`downloads/`、`cache/`；Windows 本机根是 `%LOCALAPPDATA%\Qingjian`）。`prepare` 建目录并迁移旧版本平铺的文件，输入法与设置程序启动时各调一次；安卓不用它。
@@ -404,14 +403,13 @@ CLAUDE.md 只保留目录地图与规则，这里按 crate / app / tool 记读�
 
 Core 的验证工具，`cargo run -p qingjian-cli -- kaifa`；全部参数见 `--help`（文档在 `args.rs`）。排序、整句、纠错的改动先跑它再合。
 
-- 评测三件套：`--replay <input-log.jsonl>`（按日志回放，只在内存里学习，`--user-dict` 带上现有学习数据；同时统计上屏后联想的命中）、`--eval-text <文本>`（整句冷启动还原，`--eval-save` 冻结成 `句子\t拼音\t上文` 保证比的是同一份句子）、神经模型那几个见 qingjian-neural 一节。
+- 评测：`--eval-text <文本>`（整句冷启动还原，`--eval-save` 冻结成 `句子\t拼音\t上文` 保证比的是同一份句子）、神经模型那几个见 qingjian-neural 一节。
   性能测试用 release 构建跑 `--typing`（目标每键 10 ms 以内）。
-- 回放按日志每条的 `scheme` 字段切方案（`replay/scheme.rs`），只在方案串变化时才换码表（换一次要克隆 8.9 万条）。日志里是形码但没给 `--code` 时那部分只计数：拿拼音读法喂形码的键会算出像真的、实则无意义的命中率。
-- 接模型：`--ngram` 换三元模型；`--zhiyi-onnx <目录> --onnx-runtime <dll>` 与 Windows Server 同一条路，评测、回放、查询都等后台分回来再取结果（`rescoring::settled`，最多三轮）。
+- 接模型：`--ngram` 换三元模型；`--zhiyi-onnx <目录> --onnx-runtime <dll>` 与 Windows Server 同一条路，评测、查询都等后台分回来再取结果（`rescoring::settled`，最多三轮）。
 - `--png <目录>` 把每段输入的第一页候选画成 PNG（官网演示图、主题截图），另写 `frames.json` 给官网画动画。拼音行照 macOS 壳 `imk/controller/display.rs`、候选行照 Windows Server `ui/candidates/row.rs` 换算（`shot/row.rs`），**壳里这两处改了要跟着改**。
 - `--tune 名=值` 扫常数网格（名字见 `tuning.rs`，壳只用缺省值）。
 - `--check-char-coverage`：逐个音节查已加载词库里的单字是否都在候选里，缺字或重复就报错退出；改候选上限、去重或词库后跑一遍。
-- 用户数据工具：`--mine-log`（从输入日志挖词库缺词，`--mine-apply` 把全拼行并进用户词）、`--check-user-words`（按读音核对用户词，`--purge-user-words` 删）。
+- 用户数据工具：`--check-user-words`（按读音核对用户词，`--purge-user-words` 删）。
   `Learner::flush` 的契约是失败只记日志、不返回错误，所以删完要读回 `user-words.tsv` 核实，不凭 `flush` 没吭声就报「已落盘」。
 
 ## apps/macos
@@ -538,7 +536,7 @@ PKG_CONFIG_PATH="$onig" PKG_CONFIG_ALLOW_CROSS=1 RUSTONIG_SYSTEM_LIBONIG=1 \
 
 - `qingjian-linux-server` 装配本地 Engine 与学习、云联想、本地整句模型（支持 `[model] name = "tongbian" | "zhiyi"`、`zhiyi_model` 与 `zhiyi_tier`；通变优先下载目录、其次随包，知意走 `zhiyi` 特性纯 Rust 推理并从下载目录加载、无 ONNX 依赖；热加载按模型目录文件快照检测原地更新，仅改档位不重载权重；共用 `RESCORE_DEBOUNCE` 30 ms 防抖，后台结果经 `set_rescoring_wake` 即时唤醒事件循环并直发次轮，与 Windows / macOS 一致）。
 - Fcitx5 / Fcitx4 按键事件上报的 `surrounding.before` 同步写入 `Engine::set_rescoring_context` 供本地模型重排参考，部分上屏且组句未结束时追加保留，清空组句、失焦或进入私密 / 密码输入时清除；应用未提供前文（含 IBus）时自动回退 `context_memory_seconds` 会话历史。
-- 配置热加载（`dispatch/reload`）的目录快照、解析与资源读取都在后台任务里，输入线程只非阻塞领结果，扫描卡住或失败时沿用旧配置：**文件系统的慢操作不能放回按键处理循环**。`preedit`、`input_log` 仍要重启。
+- 配置热加载（`dispatch/reload`）的目录快照、解析与资源读取都在后台任务里，输入线程只非阻塞领结果，扫描卡住或失败时沿用旧配置：**文件系统的慢操作不能放回按键处理循环**。`preedit`、`log_level` 仍要重启。
   方案变化会静默取消所有上下文的未提交输入，无关设置不取消。
 - 线上类型在 `qingjian_platform::protocol::linux`，不在 Server crate 里：前端不能为了用协议类型拖进 Engine 的依赖树（与 Windows DLL 同一条理由）。Fcitx5 插件的协议版本写死在 `qingjian.cpp` 的 OpenSession，要与 `PROTOCOL_VERSION` 同步。
 - 插件只转换事件（Shift / Ctrl 本身报成 VK `0x10` / `0x11`），中英切换、候选点击、分页与失焦提交都由 Server 决定；单击切换键在按下时记进 `switch_tap`，中间按了别的键、切换键按下前已有带该修饰键状态的普通键按下（同批事件的异步调度可能让字母事件先到）或失焦都作废；普通键抬起不影响快速打字后的单击切换。切换键本身的抬起保持 Passthrough（不 Consumed），否则 GNOME Wayland 的 text-input 客户端收不到修饰键抬起、Shift / Ctrl 会一直按着（Mutter 只对通过输入法过滤的事件更新客户端修饰键状态）。按需联想的组合键按字符匹配（`.` 的键码与 Delete 冲突）；以词定字（`[shortcut] pick_char`，叠 Shift 取末字，缺省关）避开翻页键与已占用快捷键，按字母 / 数字键码 / 句号分开比对以兼容 Fcitx5 / IBus / Fcitx4 的 Shift 键符映射，配置热加载即时生效。

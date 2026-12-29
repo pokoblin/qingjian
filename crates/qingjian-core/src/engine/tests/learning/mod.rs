@@ -3,7 +3,6 @@
 use super::*;
 
 mod gloss;
-mod input_log;
 mod sentence_choice;
 
 #[test]

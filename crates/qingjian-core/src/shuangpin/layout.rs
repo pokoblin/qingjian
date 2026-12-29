@@ -26,7 +26,7 @@ pub struct Layout {
 }
 
 impl Layout {
-    /// 空白键位表：`key` 是配置与输入日志里的写法。
+    /// 空白键位表：`key` 是配置里的写法。
     pub fn new(key: impl Into<String>) -> Self {
         Self {
             key: key.into(),
@@ -68,7 +68,7 @@ impl Layout {
         self
     }
 
-    /// 配置与输入日志里的写法。
+    /// 配置里的写法。
     pub fn key(&self) -> &str {
         &self.key
     }

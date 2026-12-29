@@ -18,10 +18,10 @@ description: 青简的全部设置保存在一个文本配置文件里：位置�
 
 ## 生效方式
 
-- 保存后一秒内生效，不用重新切换输入法。Linux 上 `[general]` 的 `preedit` 与 `input_log` 例外，改完要重启青简。
+- 保存后一秒内生效，不用重新切换输入法。Linux 上 `[general]` 的 `preedit`、Windows 与 Linux 上的 `log_level` 例外，改完要重启青简。
 - 写错时沿用上一份可用的设置，输入法不退出；macOS 的输入法菜单会多一条灰色的错误说明，按说明改回并保存即可。
 - 自定义短语存在同一文件夹的 `custom-phrases.tsv` 里；写在配置文件里的 `[[custom_phrases]]` 读到后会挪过去。屏蔽词同样存在 `blocked-words.tsv` 里。
-- 某一条自定义短语写错（权重不在 1–999、内容不是文字、与前面的条目同码同内容等）只跳过那一条，其余照常生效，运行日志里记下是第几条、错在哪；在设置窗口里保存短语时，跳过的条目原样留在文件里。
+- 某一条自定义短语写错（权重不在 1–999、内容不是文字、与前面的条目同码同内容等）只跳过那一条，其余照常生效，运行日志（要先打开）里记下是第几条、错在哪；在设置窗口里保存短语时，跳过的条目原样留在文件里。
 - 一个分节（如 `[general]`）只写一次；要改的项写在已有的分节下面。
 
 ## 配置项与设置界面
@@ -86,7 +86,7 @@ description: 青简的全部设置保存在一个文本配置文件里：位置�
 | `[shortcut] predict` | 快捷键 → 按需 AI 联想 | 完整的组合键，设置界面只改修饰键 |
 | `[shortcut] pronounce` | 快捷键 → 发音（朗读高亮的候选） | 缺省不绑定（关闭），建议 `"ctrl+alt+p"`；空串也关闭。只在组句且有候选时接管，其余时候这个组合照常交给应用。只有 Windows 发声 |
 | `[predict]` 一节 | 云服务 | 见下文 |
-| `[general] input_log` | 高级 → 记录输入日志 | `true` / `false` |
+| `[general] log_level` | 高级 → 运行日志 | `"off"`（缺省，不写）/ `"info"` / `"debug"` |
 
 ### 英文候选的应用名单
 
@@ -125,7 +125,7 @@ Linux 有青简设置程序，也可以直接改配置文件。几个常用写�
 - 翻页键：`[general]` 下 `page_keys = "-="`。修改 Fcitx5 的全局候选翻页热键不会替代它。
 - 不显示译词：`[general]` 下 `learning_language = "off"`。
 - 界面语言：`[general]` 下 `ui_language = "en"`，可选 `zh-Hans`、`zh-Hant`、`en`、`ja`、`es`、`vi`、`de`，`system` 跟随系统；不写时是简体中文。
-- 不想留下任何输入记录（例如 Fcitx4 认不出私密输入框时）：`[general]` 下 `input_log = false`、`learning = false`，改完重启青简。
+- 不想留下任何输入记录（例如 Fcitx4 认不出私密输入框时）：`[general]` 下 `learning = false`、`vocabulary = false`，`log_level` 保持缺省的 `"off"`。
 
 ```toml
 [general]

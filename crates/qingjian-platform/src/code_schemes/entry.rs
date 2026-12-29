@@ -72,7 +72,7 @@ impl CodeSchemeEntry {
                 }
             }
         }
-        let mut scheme = CodeScheme::new(self.log_key(), table);
+        let mut scheme = CodeScheme::new(self.engine_key(), table);
         scheme.auto_commit = self.auto_commit;
         scheme.top = self.top;
         scheme.mixed_auto_commit = self.mixed_auto_commit;
@@ -86,8 +86,8 @@ impl CodeSchemeEntry {
         Ok(scheme)
     }
 
-    /// 输入日志里的方案键：86 五笔沿用老日志的 `wubi`，其余就是方案 id。
-    pub fn log_key(&self) -> String {
+    /// 引擎里的方案键：86 五笔是 `wubi`，其余就是方案 id。
+    pub fn engine_key(&self) -> String {
         if self.id == WUBI86 {
             "wubi".to_owned()
         } else {

@@ -119,7 +119,7 @@ impl QingjianInputController {
                     });
                     client.set_marked_text("", 0);
                     client.insert_text(&text);
-                    tracing::info!(%text, sense, "独立输入法译词快捷键上屏");
+                    tracing::debug!(%text, sense, "独立输入法译词快捷键上屏");
                 }
                 None => tracing::info!(?index, sense, "这个独立输入法候选没有这条译文"),
             }
@@ -129,7 +129,7 @@ impl QingjianInputController {
             .and_then(|c| host::with(|h| h.engine.commit_translation(&c, sense)).flatten());
         match text {
             Some(text) => {
-                tracing::info!(%text, sense, "译词快捷键上屏");
+                tracing::debug!(%text, sense, "译词快捷键上屏");
                 client.insert_text(&text);
                 self.refresh(client);
             }

@@ -4,7 +4,7 @@ use super::Engine;
 use crate::root_chart::RootChart;
 use crate::shuangpin::KeyHint;
 
-/// 86 五笔在 [`crate::CodeScheme::key`] 里的写法（沿用老日志的 `wubi`）。
+/// 86 五笔在 [`crate::CodeScheme::key`] 里的写法。
 const WUBI86_LOG_KEY: &str = "wubi";
 
 impl Engine {

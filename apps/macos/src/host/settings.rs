@@ -524,9 +524,6 @@ impl Host {
                 }
                 return;
             }
-            (Setting::InputLog, SettingValue::Bool(on)) => {
-                self.settings.set_bool("general", "input_log", on);
-            }
             (Setting::Learning, SettingValue::Bool(on)) => {
                 self.settings.set_bool("general", "learning", on);
             }
@@ -534,12 +531,8 @@ impl Host {
                 self.settings
                     .set_bool("general", "system_text_replacements", on);
             }
-            (Setting::ClearInputLog, _) => {
-                self.clear_input_log();
-                return;
-            }
             (Setting::VerboseLog, SettingValue::Bool(on)) => {
-                let level = if on { LogLevel::Debug } else { LogLevel::Info };
+                let level = if on { LogLevel::Debug } else { LogLevel::Off };
                 self.settings.set_value("general", "log_level", level.key());
             }
             (Setting::CheckUpdateNow, _) => {

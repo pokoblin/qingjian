@@ -80,8 +80,8 @@ pub const MAX_WORD_SYLLABLES: usize = 8;
 /// 落单的 i / u 等单元音范围太大又像没打完的韵母，不参与。
 pub const MIN_PARTIAL_LETTERS: usize = 2;
 
-/// 整句转换的搜索规模：每格候选数、简拼格候选数、束宽。缺省是在回放日志上调过的一组，壳都用它；
-/// 只有回放调参会改（`qingjian-cli --tune span / abbreviated-span / beam`）。放大不一定更准，改缺省前先跑回放。
+/// 整句转换的搜索规模：每格候选数、简拼格候选数、束宽。缺省是评测过的一组，壳都用它；
+/// 只有评测调参会改（`qingjian-cli --tune span / abbreviated-span / beam`）。放大不一定更准，改缺省前先跑整句评测。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SearchLimits {
     /// 每个格子最多留几个词（按词库词频 + 用户加分）。同音词很多，全留会让束搜索白费。

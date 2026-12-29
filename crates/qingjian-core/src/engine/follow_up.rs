@@ -3,8 +3,7 @@
 //! 用户自己接过的（个人 n-gram）与语言模型里常见的接续放在一起按概率排；只给全是汉字、不超过
 //! [`MAX_FOLLOW_UP_CHARS`] 个字的词。上屏的联想词照常记词频与转移，并接着推进上文，可以一路点下去。
 
-use super::commit::LastCommit;
-use super::input_log::InputSource;
+use super::commit::{InputSource, LastCommit};
 use super::learning::Learner;
 use super::{EXPLICIT_TRANSITION_WEIGHT, Engine};
 use crate::candidate::{Candidate, CandidateKind};
@@ -139,7 +138,7 @@ impl Engine {
         // 没有音节：联想词不参与两词自动造词（`try_auto_word` 要字数与音节数对上）
         self.record_word(&word, &[], EXPLICIT_TRANSITION_WEIGHT, false, false);
         self.recording.clear();
-        self.log_commit("", &word, InputSource::FollowUp);
+        self.record_exposures();
         self.meter_commit(&word, InputSource::FollowUp, false);
         self.remember_commit(LastCommit::plain(&word));
         self.punctuation.note_committed(&word);

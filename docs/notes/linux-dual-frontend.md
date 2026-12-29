@@ -38,7 +38,7 @@ cmake --build target/fcitx5-test --parallel
 ctest --test-dir target/fcitx5-test --output-on-failure
 ```
 
-**`privacy-*` 那几条要特别看**：它们验的正是 IBus 侧现在空着的隐私链路（能力变化时学习与输入日志遵守最新能力）。
+**`privacy-*` 那几条要特别看**：它们验的正是 IBus 侧现在空着的隐私链路（能力变化时学习遵守最新能力）。
 两支的隐私行为应当一致，所以 fcitx5 这边全绿能说明 **Server 侧**的逻辑没问题——
 但**替代不了 IBus 侧的 `SetContentType` 验证**，那是前端各自的翻译层（见第三节）。
 
@@ -75,7 +75,7 @@ Server 目前**不按会话记日志**，所以「前端连上没有」只能这
 | --- | --- | --- |
 | A | 每个框架各切到青简打一次 `nihao` | 候选出来，空格上屏「你好」 |
 | B | 组句打一半切窗口（Alt+Tab 走） | 缓冲里的字母**原样上屏**而不是消失 |
-| C | 密码框（`sudo` 图形提示 / 浏览器密码框 / 锁屏）里打几个字母 | 不出候选；之后 `~/.local/share/qingjian/` 下的用户词与输入日志里**没有**刚打的内容 |
+| C | 密码框（`sudo` 图形提示 / 浏览器密码框 / 锁屏）里打几个字母 | 不出候选；之后 `~/.local/share/qingjian/` 下的用户词里**没有**刚打的内容 |
 | D | 两个框架都装上，各切过去用一次 | `ss` 里只有在用的那个前端连着；切另一个之后两边各自组句、互不串词 |
 | E | `[general] preedit` 三档各试一次 | `both` / `inline` / `window` 在 IBus 面板下都正常显示 |
 | F | `systemctl --user enable --now qingjian-server` 之后重新登录 | 不用手动起，切到青简直接能打 |

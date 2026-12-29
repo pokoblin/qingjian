@@ -3,7 +3,7 @@
 //! 不走 tracing 全局订阅器（宿主进程可能已装了自己的）；任何失败都吞掉，日志不能拖垮宿主。
 //! 每次都开文件追加一行：DLL 被加载进每个应用进程，多进程同时追加同一天的文件，这样最省事也最稳。
 //! 日期用 `GetLocalTime` 而不是时区库：这份代码跑在每一个有文本框的进程里，越轻越好。
-//! 排查日志缺省关；按键路上的慢事件（[`slow`]）例外，缺省也写，只记环节与毫秒数，不记内容。
+//! 缺省不写；按键路上的慢事件（[`slow`]）也归这个开关管，只记环节与毫秒数，不记内容。
 
 use std::io::Write;
 use std::path::PathBuf;
@@ -36,10 +36,10 @@ pub(crate) fn log(message: &str) {
     }
 }
 
-/// `stage` 用了 `elapsed`，超过 [`SLOW`] 就记一行，不看排查日志开关。慢事件少，不会刷屏。
+/// `stage` 用了 `elapsed`，超过 [`SLOW`] 就记一行。
 pub(crate) fn slow(stage: &str, elapsed: Duration) {
     if elapsed >= SLOW {
-        write(&format!("slow {stage} ms={}", elapsed.as_millis()));
+        log(&format!("slow {stage} ms={}", elapsed.as_millis()));
     }
 }
 

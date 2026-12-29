@@ -50,6 +50,7 @@ vertical = "豎排"
 horizontal = "橫排"
 
 [log_level]
+off = "關閉"
 info = "簡略（info）"
 debug = "詳細（debug）"
 

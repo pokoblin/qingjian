@@ -1,4 +1,4 @@
-//! 试验：用知意的选词模型重排候选（`--zhiyi`），回放与整句评测共用，与现在的排序对比。
+//! 试验：用知意的选词模型重排候选（`--zhiyi`），整句评测用，与现在的排序对比。
 //! 规则照知意输入法引擎（`laya_rerank.h` 与 `config.h` 的 laya 一节）：只看前 2 × 每页候选数个，
 //! 其中盖住整段输入的至少两个才比；分 = 模型 log 概率 + n-gram 权重 × ln P(候选 | 上文)，
 //! 选中的挪到这些候选的第一个位置，其余（含只盖住一部分的）不动。n-gram 换成我们自己的二元语言模型。
@@ -48,7 +48,7 @@ pub struct Reranker {
     /// 中文位置先验的权重。
     rank_weight: f64,
 
-    /// 光标前的文字：回放里是上屏与直通的字符接起来，上文断开时清空；整句评测里是这句的上文。
+    /// 光标前的文字：这句在原文里的上文。
     context: String,
 
     pub spent: Duration,
@@ -90,10 +90,6 @@ impl Reranker {
     pub fn set_context(&mut self, text: &str) {
         self.context.clear();
         self.note(text);
-    }
-
-    pub fn reset(&mut self) {
-        self.context.clear();
     }
 
     pub fn summary(&self) -> String {

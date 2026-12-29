@@ -1,4 +1,4 @@
-//! 按钮触发的一次性动作：打开文件或目录、打包日志、清空输入日志、打开网页。
+//! 按钮触发的一次性动作：打开文件或目录、打包日志、打开网页。
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -18,9 +18,7 @@ pub enum Action {
     OpenLogDir,
     /// 日志目录加配置文件打成桌面上的 zip。
     ExportLogs,
-    /// 第一次点只是让按钮变成「再点一次清空」，见 [`crate::settings::Settings::armed`]。
-    ClearInputLog,
-    /// 清空剪贴板历史，同样点两下。
+    /// 清空剪贴板历史。第一次点只是让按钮变成「再点一次清空」，见 [`crate::settings::Settings::armed`]。
     ClearClipboard,
     OpenWebsite,
     OpenRepository,
@@ -33,7 +31,6 @@ impl Action {
     pub fn slot(self) -> &'static str {
         match self {
             Self::OpenLogDir | Self::ExportLogs => "logs",
-            Self::ClearInputLog => "input-log",
             Self::ClearClipboard => "clipboard-clear",
             Self::OpenConfig | Self::OpenDataDir => "config",
             Self::OpenWebsite | Self::OpenRepository => "links",
@@ -51,9 +48,6 @@ impl Action {
                 reveal(&zip);
                 tr("action.logs_exported").to_owned()
             }),
-            Self::ClearInputLog => {
-                clear_input_log().map(|()| tr("action.input_log_cleared").to_owned())
-            }
             Self::ClearClipboard => {
                 clear_clipboard().map(|()| tr("action.clipboard_cleared").to_owned())
             }
@@ -135,6 +129,10 @@ fn spawn(program: &str, args: &[&str]) -> Result<(), String> {
 /// 配置文件里可能写着云服务密钥，打包的是抹掉密钥的副本。
 fn export_logs(config: &Path) -> Result<PathBuf, String> {
     let dir = paths::log_dir().ok_or(tr("action.no_log_dir"))?;
+    // 没开过运行日志时目录不存在
+    if !dir.exists() {
+        return Err(tr("action.no_logs").to_owned());
+    }
     let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)
         .map_err(|error| tr_args("action.cant_read_logs", &[("error", &error)]))?
         .filter_map(|entry| entry.ok().map(|entry| entry.path()))
@@ -253,15 +251,4 @@ fn clear_clipboard() -> Result<(), String> {
     } else {
         Err(tr_args("action.clear_failed", &[("error", &status)]))
     }
-}
-
-/// 输入法开着输入日志时一直以追加方式写它，截断后接着从头写，不用通知输入法。
-fn clear_input_log() -> Result<(), String> {
-    let path = paths::input_log().ok_or(tr("common.no_data_dir"))?;
-    if !path.exists() {
-        return Ok(());
-    }
-    std::fs::File::create(&path)
-        .map(drop)
-        .map_err(|error| tr_args("action.clear_failed", &[("error", &error)]))
 }

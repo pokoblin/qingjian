@@ -48,7 +48,7 @@ impl Session {
                     tracing::error!(%error, path = %self.code_table.display(), "五笔码表读取失败，仍用拼音");
                 })
                 .map(|table| {
-                    let mut scheme = CodeScheme::new(WUBI_LOG_KEY, table);
+                    let mut scheme = CodeScheme::new(WUBI_KEY, table);
                     scheme.wubi_phrases = true;
                     scheme.clear_on_empty = clear_on_empty;
                     scheme
@@ -91,5 +91,5 @@ impl Session {
     }
 }
 
-/// 输入日志里五笔的方案键，与 PC 的随包 86 五笔一致（回放靠它认出形码）。
-const WUBI_LOG_KEY: &str = "wubi";
+/// 引擎里五笔的方案键，与 PC 的随包 86 五笔一致。
+const WUBI_KEY: &str = "wubi";

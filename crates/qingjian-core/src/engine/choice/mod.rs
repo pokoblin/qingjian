@@ -20,7 +20,6 @@ mod worker;
 
 use std::sync::Arc;
 
-use super::input_log::ChoiceNote;
 use super::{Engine, Learner};
 use crate::sentence::{LanguageModel, segment_text};
 use crate::{Candidate, CandidateKind, Correction};
@@ -273,11 +272,10 @@ impl Engine {
         };
         let request = ChoiceRequest {
             context,
-            from_app: self.rescoring_before.is_some(),
             typed: whole[0].1.clone(),
             texts: whole.iter().map(|(i, _)| items[*i].text.clone()).collect(),
         };
-        let Some((logits, ms)) = choice.cached(&request) else {
+        let Some(logits) = choice.cached(&request) else {
             *choice.wanted.borrow_mut() = Some(request.clone());
             return Some(request);
         };
@@ -448,13 +446,6 @@ impl Engine {
                 .then_with(|| a.cmp(&b))
         });
         *self.last_choice_scores.borrow_mut() = scores;
-        self.last_rescored.set(true);
-        self.last_choice.set(Some(ChoiceNote {
-            from: whole[best].0 - whole[0].0,
-            ctx: request.context.chars().count(),
-            app: request.from_app,
-            ms,
-        }));
         let best_pos = whole[best].0;
         if best != 0 {
             let candidate = items.remove(best_pos);
@@ -626,15 +617,11 @@ impl Engine {
         let mut updated = false;
         while let Some((serial, finished)) = choice.worker.poll() {
             match finished {
-                Finished::Scored {
-                    request,
-                    logits,
-                    ms,
-                } => {
+                Finished::Scored { request, logits } => {
                     if logits.len() != request.texts.len() {
                         continue;
                     }
-                    *choice.scored.borrow_mut() = Some((request, logits, ms));
+                    *choice.scored.borrow_mut() = Some((request, logits));
                 }
                 Finished::Composed(tables) => {
                     choice.clear_snapshot();

@@ -1,6 +1,5 @@
 //! 上屏：按候选消耗缓冲区、对齐音节、学习与撤销、自动造词；各步拆在同目录的子模块里。
 
-use super::input_log::InputSource;
 use super::learning::Learner;
 use super::{BUFFER_PHRASE_MAX_CHARS, EXPLICIT_TRANSITION_WEIGHT, Engine, SENTENCE_WORD_MAX_CHARS};
 use crate::candidate::{Candidate, CandidateKind, Language};
@@ -16,11 +15,13 @@ mod last;
 mod record;
 mod retraction;
 mod sentence_words;
+mod source;
 mod transition;
 
 pub(super) use chain::CommitChain;
 pub use last::LastCommit;
 pub(super) use last::{BufferPhrase, Choice, SkippedPenalty};
+pub(super) use source::InputSource;
 pub use transition::Transition;
 
 impl Engine {
@@ -61,14 +62,14 @@ impl Engine {
             && self.english_space_before(&candidate.text))
             || self.auto_space_before(&candidate.text);
         let before = self.hold_selections.then(|| self.composition.clone());
-        let previous_log_id = self.recent_commits.last().map(|commit| commit.log_id);
+        let previous_id = self.recent_commits.last().map(|commit| commit.id);
         let text = self.commit_with(candidate, InputSource::from(candidate.kind), None);
-        let learned = self.recent_commits.last().map(|commit| commit.log_id) != previous_log_id;
+        let learned = self.recent_commits.last().map(|commit| commit.id) != previous_id;
         let text = if lead { format!(" {text}") } else { text };
         self.hold_or_release(before, text, learned)
     }
 
-    /// [`Self::commit`] 的内部形式：`source` 写进输入日志（上屏译词时不是候选本身），
+    /// [`Self::commit`] 的内部形式：`source` 按它记输入统计（上屏译词时不是候选本身），
     /// `used_sense` 是直接打出去的那条译词的序号（词汇记录里算「用过」）。
     pub(super) fn commit_with(
         &mut self,
@@ -80,16 +81,14 @@ impl Engine {
         // 不清的话，删空 → 上屏 → 按住退格，自动重复全被当成「删空后的重复」吞掉，
         // 按住只删得掉一个字（Windows 与安卓上第一下不经过 Core，这个状态更清不掉）。
         self.backspace_emptied = false;
-        // 通讯录里的多字名字只在本机用：上屏照常吃拼音，学习与输入日志这一次都不记
+        // 通讯录里的多字名字只在本机用：上屏照常吃拼音，学习这一次不记
         let mute = !self.private && self.is_private_name(&candidate.text);
         if mute {
             self.learner.set_private(true);
-            self.logger.set_muted(true);
         }
         let text = self.commit_recorded(candidate, source, used_sense);
         if mute {
             self.learner.set_private(false);
-            self.logger.set_muted(false);
         }
         text
     }
@@ -109,7 +108,7 @@ impl Engine {
         // 免得下一次普通上屏也按挑字处理
         let picked_char = std::mem::take(&mut self.picked_char);
         let picked_syllable = std::mem::take(&mut self.picked_syllable);
-        // 繁体输出开着时，壳送回来的是繁体候选：先换回简体，下面的学习、历史、日志一律看简体；
+        // 繁体输出开着时，壳送回来的是繁体候选：先换回简体，下面的学习、历史一律看简体；
         // 交给应用的仍是 `output` 那份繁体
         let output = candidate.text.clone();
         let restored = self
@@ -317,15 +316,9 @@ impl Engine {
             tracing::debug!(typed, intended, "Recorded accepted typo");
             self.learner.record_typo(typed, intended);
         }
-        let mut keys =
-            self.composition.scope()[..consumed.min(self.composition.scope().len())].to_owned();
-        // 输入日志按实际敲键原样记：辅码态把触发键与码段接在拼音后面（"kaifa;kf"），
-        // replay 逐键重喂时不需要任何特殊逻辑
-        if let Some(code) = &self.aux_code {
-            keys.push(self.aux_code_key);
-            keys.push_str(code);
-        }
-        let log_id = self.log_commit(&keys, &candidate.text, source);
+        self.record_exposures();
+        self.commit_sequence += 1;
+        let id = self.commit_sequence;
         self.meter_commit(&candidate.text, source, false);
         // 上屏带译词的中文候选：那一刻用户看着这条译词，记进词汇（英文候选的中文释义不是学习语言，不记；
         // 自定义短语不标译文）。壳按布局下标上屏时，候选可能是从 `query()` 直接拿的、没经过 `annotate`：
@@ -576,7 +569,7 @@ impl Engine {
                 transitions: std::mem::take(&mut self.recording),
                 typos,
                 erased: 0,
-                log_id,
+                id,
                 phrase,
                 skipped_penalty,
             }

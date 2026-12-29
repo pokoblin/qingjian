@@ -87,13 +87,12 @@ fn run_score(model: &dyn ChoiceModel, request: ChoiceRequest) -> Finished {
     let texts: Vec<&str> = request.texts.iter().map(String::as_str).collect();
     let started = std::time::Instant::now();
     let logits = model.score(&request.context, &request.typed, &texts);
-    let ms = started.elapsed().as_millis() as u64;
-    tracing::debug!(texts = texts.len(), ms, "选词模型打分完成");
-    Finished::Scored {
-        request,
-        logits,
-        ms,
-    }
+    tracing::debug!(
+        texts = texts.len(),
+        ms = started.elapsed().as_millis() as u64,
+        "choice model scored"
+    );
+    Finished::Scored { request, logits }
 }
 
 /// 解码器给重排池几条整句：和词图的整句交错排，均衡档的窗口里正好装下这么多。

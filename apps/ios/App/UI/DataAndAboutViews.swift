@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// 「数据与日志」页（ZIP 导出学习数据、分项清空、详细日志与日志打包）。
+/// 「数据与日志」页（ZIP 导出学习数据、分项清空、诊断日志与日志打包）。
 struct DataSettingsView: View {
     @EnvironmentObject private var store: AppStore
 
@@ -32,7 +32,7 @@ struct DataSettingsView: View {
             }
 
             Section {
-                Toggle("详细诊断日志（排查误触/上屏时开启）", isOn: verboseLogBinding)
+                Toggle("诊断日志（排查误触/上屏时开启）", isOn: verboseLogBinding)
                 Button {
                     if let url = DiagnosticsLog.exportDiagnosticsFile() {
                         shareURL = url
@@ -54,7 +54,7 @@ struct DataSettingsView: View {
             } header: {
                 Text("诊断与日志")
             } footer: {
-                Text("日志仅保存在本机并自动保留 7 天，默认不记录输入文字；密码与私密输入框在任何模式下均不记录。排查完毕请关闭「详细诊断日志」。")
+                Text("默认不写任何日志。开启后会记录输入文字，仅保存在本机并自动保留 7 天；密码与私密输入框始终不记录。排查完毕请关闭。")
             }
 
             #if DEBUG

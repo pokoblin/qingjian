@@ -10,7 +10,7 @@ use std::time::Instant;
 
 use qingjian_core::{EmojiTable, Engine, Language};
 use qingjian_dictionary::{Dictionary, WordList};
-use qingjian_learning::{FrequencyLearner, InputLog, PanelUsage, UsageStats, VocabularyBook};
+use qingjian_learning::{FrequencyLearner, PanelUsage, UsageStats, VocabularyBook};
 use qingjian_platform::pronunciations::load_english_pronunciations;
 use qingjian_platform::{Config, UserDirs, extra_dictionaries};
 use qingjian_translate::{Glossary, LayeredTranslator, PersonalGlossary, downloaded_glossary};
@@ -54,11 +54,6 @@ pub fn assemble(spec: &AssemblySpec) -> Result<Engine, ServerError> {
             .with_vocabulary_tracker(Box::new(VocabularyBook::open(
                 records.join("user-vocab.tsv"),
             )));
-        if spec.input_log {
-            let path = user.input_log();
-            tracing::info!(path = %path.display(), "input log enabled");
-            engine = engine.with_input_logger(Box::new(InputLog::open(path)));
-        }
     }
     let custom_dicts = spec.user.as_ref().map(UserDirs::custom_dicts);
     let downloaded_dicts = spec.user.as_ref().map(UserDirs::downloaded_dicts);

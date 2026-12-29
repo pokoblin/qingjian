@@ -5,8 +5,8 @@ import UIKit
 
 /// 生产级隐私安全运行日志：按天写入 App Group `logs/qingjian-YYYY-MM-DD.log`（自动保留 7 天、单文件 512 KB 上限），
 /// 隐私规则与安卓日志相同：
-/// - 默认模式只记录生命周期、配置摘要、内存水位、异常与上屏计数，**绝不记录用户打字内容**；
-/// - 用户在「设置 → 诊断与日志」手动开启「详细诊断日志」后，才会逐键记录非私密输入框的触控位移与命令轨迹；
+/// - 默认什么都不写，目录与文件也不建；
+/// - 用户在「设置 → 诊断与日志」手动开启「诊断日志」后，才会记录生命周期、内存水位、异常，以及非私密输入框的逐键触控位移与命令轨迹；
 /// - 密码框与私密输入框（`privateInput == true`）在任何模式下均严格跳过，零记录。
 enum DiagnosticsLog {
     private static let osLog = OSLog(subsystem: "app.qingjian.inputmethod", category: "Diagnostics")
@@ -70,13 +70,14 @@ enum DiagnosticsLog {
         write(level: "E", message: message)
     }
 
-    /// 仅在开启「详细诊断日志」且当前非私密输入框时写入。
+    /// 仅在开启「诊断日志」且当前非私密输入框时写入。
     static func verbose(_ message: String, isPrivate: Bool) {
         guard !isPrivate, isVerbose else { return }
         write(level: "D", message: message)
     }
 
     private static func write(level: String, message: String) {
+        guard isVerbose else { return }
         let now = Date()
         let proc = processTag
         let pid = ProcessInfo.processInfo.processIdentifier
@@ -94,11 +95,7 @@ enum DiagnosticsLog {
 
     static func logsDirectory() -> URL? {
         guard let base = SharedStore.userDataDirectory() else { return nil }
-        let dir = base.appendingPathComponent("logs", isDirectory: true)
-        if !FileManager.default.fileExists(atPath: dir.path) {
-            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        }
-        return dir
+        return base.appendingPathComponent("logs", isDirectory: true)
     }
 
     static func totalLogBytes() -> UInt64 {
@@ -187,7 +184,7 @@ enum DiagnosticsLog {
                     }
                 }
             } else {
-                report += "(logs directory unavailable)\n"
+                report += "(no log files)\n"
             }
 
             let fileName = "qingjian-ios-diagnostics-\(exportStampFormatter.string(from: now)).txt"
@@ -233,6 +230,9 @@ enum DiagnosticsLog {
         let file = dir.appendingPathComponent("qingjian-\(dayFormatter.string(from: date)).log")
         guard let data = line.data(using: .utf8) else { return }
         let fm = FileManager.default
+        if !fm.fileExists(atPath: dir.path) {
+            try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        }
         if !fm.fileExists(atPath: file.path) {
             fm.createFile(atPath: file.path, contents: data)
             return

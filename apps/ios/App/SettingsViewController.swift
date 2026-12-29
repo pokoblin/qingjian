@@ -348,7 +348,7 @@ final class SettingsViewController: UITableViewController {
                 .syncContacts,
             ],
             [
-                .toggle(title: "详细诊断日志（排查误触/上屏时开启）", get: { SharedStore.verboseLog }, set: { on in
+                .toggle(title: "诊断日志（排查误触/上屏时开启）", get: { SharedStore.verboseLog }, set: { on in
                     SharedStore.verboseLog = on
                     DiagnosticsLog.info("verbose log toggled=\(on ? 1 : 0)")
                 }),
@@ -370,7 +370,7 @@ final class SettingsViewController: UITableViewController {
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         if Section(rawValue: section) == .diagnostics {
-            return "运行日志仅保存在本机并自动保留 7 天，默认不记录输入文字；密码与私密输入框在任何模式下均不记录。反馈问题时可导出诊断日志发送给开发者，排查完毕请关闭「详细诊断日志」。"
+            return "默认不写任何日志。开启后会记录输入文字，仅保存在本机并自动保留 7 天；密码与私密输入框始终不记录。反馈问题时可导出诊断日志发送给开发者，排查完毕请关闭。"
         }
         return nil
     }

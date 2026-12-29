@@ -4,7 +4,7 @@ use crate::candidate::{Candidate, CandidateList};
 use crate::correction::Correction;
 use crate::parser::{Segmentation, umlaut_spelling};
 
-/// 最优切分的音节照敲法用 `'` 连接，再接未切分尾部：输入日志与云端请求用它。
+/// 最优切分的音节照敲法用 `'` 连接，再接未切分尾部：云端请求用它。
 pub(crate) fn join_marked(segmentations: &[Segmentation], tail: &str) -> String {
     let mut text = segmentations
         .first()
@@ -364,7 +364,7 @@ impl Query {
                 let typed = if let Some(typed) = typed {
                     typed
                 } else if let Some(display) = &self.typed_display {
-                    // 九宫格的拼音行同时是输入日志里的拼音，构造时照词库写法（`lv`），到这里才换成显示写法
+                    // 九宫格的拼音行同时给云端请求用，构造时照词库写法（`lv`），到这里才换成显示写法
                     display
                         .split('\'')
                         .map(umlaut_spelling)

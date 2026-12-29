@@ -6,7 +6,6 @@ use super::statistics::Typing;
 use super::vocabulary::ExampleCollector;
 use super::{Engine, LastCommit, Transition};
 use crate::{Composition, InputHistory, Language, Punctuation};
-use std::time::Instant;
 
 /// 一个输入上下文的组句、标点配对和学习链；不复制词库或落盘服务。
 #[derive(Default)]
@@ -29,26 +28,11 @@ pub struct EngineSession {
     /// 本次上屏记录的词转移。
     recording: Vec<Transition>,
 
-    /// 首次退格前的输入，供重敲记录。
-    retype_snapshot: Option<String>,
-
-    /// 等待写入日志的直通字符。
-    passthrough_pending: String,
-
-    /// 本轮候选翻页次数。
-    page_turns: u32,
-
-    /// 本轮组句开始时刻。
-    composition_started: Option<Instant>,
-
     /// 本轮组句的键数与打字时长。
     typing: Typing,
 
     /// 当前输入应用标识。
     application: Option<String>,
-
-    /// 上次学习链断开后是否已有上屏。
-    committed_since_break: bool,
 
     /// 当前可见候选的译词。
     displayed: Vec<(Language, String)>,
@@ -77,22 +61,8 @@ impl Engine {
         std::mem::swap(&mut self.digit_context, &mut session.digit_context);
         std::mem::swap(&mut self.recent_commits, &mut session.recent_commits);
         std::mem::swap(&mut self.recording, &mut session.recording);
-        std::mem::swap(&mut self.retype_snapshot, &mut session.retype_snapshot);
-        std::mem::swap(
-            &mut self.passthrough_pending,
-            &mut session.passthrough_pending,
-        );
-        std::mem::swap(&mut self.page_turns, &mut session.page_turns);
-        std::mem::swap(
-            &mut self.composition_started,
-            &mut session.composition_started,
-        );
         std::mem::swap(&mut self.typing, &mut session.typing);
         std::mem::swap(&mut self.application, &mut session.application);
-        std::mem::swap(
-            &mut self.committed_since_break,
-            &mut session.committed_since_break,
-        );
         std::mem::swap(&mut self.displayed, &mut session.displayed);
         std::mem::swap(&mut self.history, &mut session.history);
         // 过期时长是配置，跟着 Engine 走，不跟着上下文
@@ -106,7 +76,7 @@ impl Engine {
 }
 
 impl EngineSession {
-    /// 丢弃本上下文的输入状态，不写日志、不学习，也不把私密文本带到下一次普通输入。
+    /// 丢弃本上下文的输入状态，不学习，也不把私密文本带到下一次普通输入。
     pub fn discard_input(&mut self) {
         self.composition.clear();
         self.english_mode = false;
@@ -114,12 +84,7 @@ impl EngineSession {
         self.digit_context.clear();
         self.recent_commits.clear();
         self.recording.clear();
-        self.retype_snapshot = None;
-        self.passthrough_pending.clear();
-        self.page_turns = 0;
-        self.composition_started = None;
         self.typing.reset();
-        self.committed_since_break = false;
         self.displayed.clear();
         self.history.clear();
         self.examples.clear();
@@ -138,12 +103,7 @@ impl Engine {
         self.digit_context.clear();
         self.recent_commits.clear();
         self.recording.clear();
-        self.retype_snapshot = None;
-        self.passthrough_pending.clear();
-        self.page_turns = 0;
-        self.composition_started = None;
         self.typing.reset();
-        self.committed_since_break = false;
         self.displayed.clear();
         self.history.clear();
         self.examples.clear();

@@ -194,7 +194,7 @@ pub enum Setting {
     /// `[general] traditional_variant`，弹出菜单：简体 + 三档繁体。
     Traditional,
 
-    /// `[general] log_level`，勾选框：勾上是 debug。
+    /// `[general] log_level`，勾选框：勾上是 debug，去掉是 off。
     VerboseLog,
 
     /// 「关于」页「打开日志目录」按钮。
@@ -212,14 +212,8 @@ pub enum Setting {
     /// `[apps] english_candidates_on`，勾选框：勾上写缺省白名单，去掉写 `["*"]`（处处都给）。
     EnglishCandidatesOnlyInApps,
 
-    /// `[general] input_log`，勾选框。
-    InputLog,
-
     /// 学习输入习惯开关。
     Learning,
-
-    /// 「高级」页「清空输入日志」按钮。
-    ClearInputLog,
 
     /// 「云服务」页「测试连接」按钮。
     TestCloud,
@@ -277,9 +271,7 @@ impl Setting {
             Self::ExportLogs => 48,
             Self::CloudSlots => 24,
             Self::EnglishCandidatesOnlyInApps => 25,
-            Self::InputLog => 27,
             Self::Learning => 45,
-            Self::ClearInputLog => 28,
             Self::TestCloud => 29,
             Self::OpenWebsite => 30,
             Self::OpenRepository => 31,
@@ -356,9 +348,7 @@ impl Setting {
             48 => Self::ExportLogs,
             24 => Self::CloudSlots,
             25 => Self::EnglishCandidatesOnlyInApps,
-            27 => Self::InputLog,
             45 => Self::Learning,
-            28 => Self::ClearInputLog,
             29 => Self::TestCloud,
             30 => Self::OpenWebsite,
             31 => Self::OpenRepository,
@@ -441,7 +431,6 @@ mod tests {
             Setting::ExportLogs,
             Setting::CloudSlots,
             Setting::EnglishCandidatesOnlyInApps,
-            Setting::InputLog,
             Setting::SystemTextReplacements,
             Setting::ShiftLetter,
             Setting::SwitchModeShift,
@@ -451,7 +440,6 @@ mod tests {
             Setting::AnnotationFontSize,
             Setting::Animations,
             Setting::ResetFontSizes,
-            Setting::ClearInputLog,
             Setting::TestCloud,
             Setting::OpenWebsite,
             Setting::OpenRepository,

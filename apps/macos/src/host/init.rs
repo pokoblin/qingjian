@@ -208,7 +208,6 @@ pub fn init(mtm: MainThreadMarker, info: &BundleInfo) -> Result<(), HostError> {
             scheme_slot: Default::default(),
             translation_keys: ShortcutConfig::default().translation_keys(),
             status: None,
-            input_log_enabled: None,
             translate_keys: KeyCombo::TRANSLATE_DEFAULT,
             punctuation_keys: None,
             predict_keys: KeyCombo::PREDICT_DEFAULT,

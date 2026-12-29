@@ -72,7 +72,7 @@ Fcitx5 用它绘制候选注释，旧 Server 没有该字段时仍显示 `text`�
 
 Server 启动时按 `[model]`（`enabled` 缺省关、`name` 可选 `tongbian` 或 `zhiyi`、`zhiyi_model` 与 `zhiyi_tier`）在后台线程加载模型并预热：`tongbian` 优先找 `~/.local/share/qingjian/downloads/models/hanzhang-tongbian/` 与随包的 `resources/data/models/hanzhang-tongbian/`；`zhiyi` 从 `~/.local/share/qingjian/downloads/models/<zhiyi_model>/` 加载 safetensors 模型（走 `qingjian-neural` 的 `zhiyi` 纯 Rust 推理，不依赖 ONNX Runtime），缺失时退回仅按词库与内置语言模型排序；含章·知微已下线，不再回退。改了 `[model]` 或原地下载更新模型文件时由配置热加载在后台切换或重载，仅调整 `zhiyi_tier` 时原地生效、不重载模型权重。
 
-配置热加载在 `dispatch/reload`（对齐 Windows Server）：主循环 `tick` 每秒看一次 `config.toml` 的 mtime、用户 `dicts/` 与当前启用模型目录的文件快照，变了就重读，重设的项与 `main.rs` 启动时一致；解析失败保持原配置。例外：`[general] preedit` 在会话握手时交给插件、`input_log` 只在装配时接，这两样改了仍要重启服务。
+配置热加载在 `dispatch/reload`（对齐 Windows Server）：主循环 `tick` 每秒看一次 `config.toml` 的 mtime、用户 `dicts/` 与当前启用模型目录的文件快照，变了就重读，重设的项与 `main.rs` 启动时一致；解析失败保持原配置。例外：`[general] preedit` 在会话握手时交给插件、`log_level` 只在启动时读，这两样改了仍要重启服务。
 节拍与 Windows / macOS 共用 `RESCORE_DEBOUNCE`（30 ms）防抖：缓冲变化后起防抖，到点把整句路径或选词候选送去后台打分，结果就绪后经 `set_rescoring_wake` 即时唤醒主循环并在下一轮仍缺分时直发（20 ms 轮询兜底，最长等 2 s）；
 结果到了只在用户还看着第一页、没动过高亮时重建候选布局，下一次 `Poll` 回的帧就是新顺序。主循环按 `Router::next_tick` 的绝对到点时间等消息，空闲时一秒一次落盘学习。
 模型在后台接上时用户正在组句，Server 补查一次并触发当前轮重排，这一轮不错过。前文优先使用插件随按键上报的 `surrounding.before`（部分上屏且组句未结束时追加保留，清空组句、失焦或进入私密 / 密码输入时清除）；应用未提供前文时自动回退本会话最近上屏的字（`[model] context_memory_seconds`）。
@@ -84,8 +84,8 @@ Server 启动时按 `[model]`（`enabled` 缺省关、`name` 可选 `tongbian` �
 父目录须归当前用户且不可被其他用户写入；socket 权限为 0600。`QINGJIAN_RESOURCES` 覆盖资源根，`QINGJIAN_DICT` 可指定测试词库。
 默认数据从可执行文件旁 `../share/qingjian/resources` 找，支持源码开发目录回退。
 
-未出候选时先确认 Server 在运行（`systemctl --user status qingjian-server`，或手动起的那个进程还在），再查看 `$XDG_STATE_HOME/qingjian/logs/server.*.log`（缺省 `~/.local/state`）。
-输入日志由 `[general] input_log` 控制；用户配置和学习文件始终保存在 XDG 用户目录，卸载不删除。
+未出候选时先确认 Server 在运行（`systemctl --user status qingjian-server`，或手动起的那个进程还在），再把 `[general] log_level` 改成 `"info"` 或 `"debug"` 重启 Server，查看 `$XDG_STATE_HOME/qingjian/logs/server.*.log`（缺省 `~/.local/state`）。
+用户配置和学习文件始终保存在 XDG 用户目录，卸载不删除。
 
 Fcitx5 插件的诊断走框架日志（stderr），不在 Server 日志中。排查漏字母或候选窗突然消失时，先结束当前输入，再保存启动日志：
 
@@ -95,7 +95,7 @@ mkdir -p "$log_dir"
 fcitx5 -r -d >> "$log_dir/fcitx5.log" 2>&1
 ```
 
-`Qingjian IPC request failed` 带固定操作名、收发阶段、失败原因、耗时与 errno；`Qingjian IPC request slow` 表示成功但耗时至少 100 ms，后台收发不会阻塞框架事件线程。`Qingjian connection lost` 区分握手、回包校验、轮询、显示或 socket 断开；`Qingjian lifecycle` 仅在面板有未完成输入时记失焦、重置、能力变化、停用与断连清理，附会话编号、连接代次、修订号及状态。诊断不记录消息或异常正文，也不记录具体按键、编码、候选、选区和上屏内容；现有输入日志的开关与存储不受影响。记录复现时间，再对照同一时段的 Server 日志判断是前端重置还是服务端响应变慢。
+`Qingjian IPC request failed` 带固定操作名、收发阶段、失败原因、耗时与 errno；`Qingjian IPC request slow` 表示成功但耗时至少 100 ms，后台收发不会阻塞框架事件线程。`Qingjian connection lost` 区分握手、回包校验、轮询、显示或 socket 断开；`Qingjian lifecycle` 仅在面板有未完成输入时记失焦、重置、能力变化、停用与断连清理，附会话编号、连接代次、修订号及状态。诊断不记录消息或异常正文，也不记录具体按键、编码、候选、选区和上屏内容。记录复现时间，再对照同一时段的 Server 日志（要先打开运行日志）判断是前端重置还是服务端响应变慢。
 
 ## 卡顿断码回归
 

@@ -9,9 +9,8 @@ mod readings;
 
 use super::EMOJI_TOTAL;
 use super::{
-    ENGLISH_CANDIDATES_MAX, Engine, GlossFiller, InputLogger, ModeKeys, NEURAL_MARGIN,
-    NEURAL_WEIGHT, Predictor, RESCORE_CONTEXT_CHARS, Translator, UsageMeter, UsageSummary,
-    VocabularyTracker,
+    ENGLISH_CANDIDATES_MAX, Engine, GlossFiller, ModeKeys, NEURAL_MARGIN, NEURAL_WEIGHT, Predictor,
+    RESCORE_CONTEXT_CHARS, Translator, UsageMeter, UsageSummary, VocabularyTracker,
 };
 use crate::candidate::Language;
 use crate::correction::TypoCosts;
@@ -523,7 +522,7 @@ impl Engine {
         self.forget_span_cache();
     }
 
-    /// 换一组个人 n-gram 插值参数（回放调参用）；整句格子缓存作废。
+    /// 换一组个人 n-gram 插值参数（评测调参用）；整句格子缓存作废。
     pub fn set_interpolation(&mut self, interpolation: Interpolation) {
         self.interpolation = interpolation;
         self.forget_span_cache();
@@ -533,7 +532,7 @@ impl Engine {
         self.interpolation
     }
 
-    /// 换一组整句搜索规模（回放调参用）；格子候选留几条由它决定，缓存作废。
+    /// 换一组整句搜索规模（评测调参用）；格子候选留几条由它决定，缓存作废。
     pub fn set_search_limits(&mut self, limits: SearchLimits) {
         self.search_limits = limits;
         self.forget_span_cache();
@@ -543,7 +542,7 @@ impl Engine {
         self.search_limits
     }
 
-    /// 换一组敲错纠正代价（回放调参用）；整句格子缓存与纠错缓存作废。
+    /// 换一组敲错纠正代价（评测调参用）；整句格子缓存与纠错缓存作废。
     pub fn set_typo_costs(&mut self, costs: TypoCosts) {
         self.typo_costs = costs;
         *self.correction_cache.borrow_mut() = None;
@@ -739,21 +738,6 @@ impl Engine {
 
     pub fn shift_letter_compose(&self) -> bool {
         self.shift_letter_compose
-    }
-
-    pub fn with_input_logger(mut self, logger: Box<dyn InputLogger>) -> Self {
-        self.logger.replace(logger);
-        self
-    }
-
-    /// 运行时换输入日志的落盘方（开关、清空之后）。旧的先 flush。
-    pub fn set_input_logger(&mut self, logger: Box<dyn InputLogger>) {
-        self.logger.flush();
-        self.logger.replace(logger);
-    }
-
-    pub fn input_logger_mut(&mut self) -> &mut dyn InputLogger {
-        self.logger.inner_mut()
     }
 
     /// 符号面板「常用」按这份记录排，从面板上屏的条目记进去（见 [`Self::commit`]）。

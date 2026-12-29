@@ -1,5 +1,5 @@
 //! 设置程序自己的文件日志：`%LOCALAPPDATA%\Qingjian\logs\settings.<YYYY-MM-DD>.log`，与 Server / DLL 同目录。
-//! exe 是 GUI 子系统没有控制台，`eprintln!` 的字全丢；启动失败、保存配置失败这些得有地方看。
+//! exe 是 GUI 子系统没有控制台，`eprintln!` 的字全丢；`[general] log_level` 是 off（缺省）时不写。
 //! 与 DLL 一样开文件追加一行、失败吞掉，只留最近 7 天（命名与清理在 `qingjian_platform::logs::daily`）。
 
 use std::fmt::Display;
@@ -7,6 +7,7 @@ use std::io::Write;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use qingjian_platform::logs::daily::{self, KEEP_DAYS};
+use qingjian_platform::{Config, LogLevel};
 
 const PREFIX: &str = "settings";
 
@@ -21,7 +22,17 @@ pub(crate) fn error(message: impl Display) {
     write("ERROR", &message.to_string());
 }
 
+/// 这里一次运行写不了几条，每条都现读配置，刚改的级别立刻算数；配置读不了按缺省的 off。
+fn enabled() -> bool {
+    qingjian_platform::dirs::config_path()
+        .and_then(|path| Config::load(&path).ok())
+        .is_some_and(|config| config.general.log_level != LogLevel::Off)
+}
+
 fn write(level: &str, message: &str) {
+    if !enabled() {
+        return;
+    }
     let Some(dir) = qingjian_platform::dirs::log_dir() else {
         return;
     };

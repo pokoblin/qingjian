@@ -421,7 +421,7 @@ extension SharedStore {
         set { defaults.set(newValue, forKey: contactDetailsKey) }
     }
 
-    /// 详细诊断日志开关（默认关；打开后逐键记录非私密输入框触控坐标与上屏路径，排查完毕请关闭）。
+    /// 诊断日志开关（默认关，关着时什么都不写；打开后逐键记录非私密输入框触控坐标与上屏路径，排查完毕请关闭）。
     static var verboseLog: Bool {
         get { defaults.bool(forKey: verboseLogKey) }
         set { defaults.set(newValue, forKey: verboseLogKey) }

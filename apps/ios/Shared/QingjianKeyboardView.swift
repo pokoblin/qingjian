@@ -43,7 +43,7 @@ final class QingjianKeyboardView: UIView {
     var lastLoadedContactsStamp: String?
     var lastMetricsKey: (Int, Int, Int, Bool, Int, Int)?
     weak var activeTouchEvent: UIEvent?
-    /// 仅在开启「详细诊断日志」时记录每根活跃手指的落点与时刻，用于追踪快打误触位移。
+    /// 仅在开启「诊断日志」时记录每根活跃手指的落点与时刻，用于追踪快打误触位移。
     var verboseTouchStarts: [UInt64: (xPt: CGFloat, yPt: CGFloat, ms: UInt64)] = [:]
 
     var otpConsumedAction: (() -> Void)?

@@ -208,7 +208,7 @@ pub struct RouterConfig {
     /// 键位提示窗口的不透明度与键盘大小，百分比（`[general] key_hint_opacity` / `key_hint_size`，已夹到范围内）。
     pub key_hint_look: (u8, u8),
 
-    /// 日志级别（`[general] log_level`）：`Debug` 时允许 TSF DLL 写排查日志，缺省 `Info` 不落盘。
+    /// 日志级别（`[general] log_level`）：`Debug` 时允许 TSF DLL 写排查日志。
     pub log_level: LogLevel,
 }
 

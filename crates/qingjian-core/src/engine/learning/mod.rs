@@ -1,8 +1,8 @@
-//! 学习与统计的挂钩：释义兜底回填、词汇曝光、输入统计、输入日志、删候选、定时落盘。
+//! 学习与统计的挂钩：释义兜底回填、词汇曝光、输入统计、删候选、定时落盘。
 
 use std::time::Instant;
 
-use super::input_log::{CommitEntry, InputLogEntry, InputLogger, InputSource, LOGGED_CANDIDATES};
+use super::commit::InputSource;
 use super::statistics::Usage;
 use super::vocabulary::{Encounter, FRESH_UNTIL, VocabularySummary};
 use super::{Engine, SENTENCE_WORD_MAX_CHARS};
@@ -199,61 +199,6 @@ impl Engine {
         self.meter.record(usage);
     }
 
-    /// 往输入日志记一次上屏。`keys` 是这次消耗掉的原始键，`index` 从上一次查询的候选里找。
-    /// 攒着的直通字符先写出去（顺序要对）；这段组句里退格过且最终键串变了，紧跟着记一条 `retype`。
-    ///
-    /// 参数位置上用过 `cb` 的快捷上屏不记：内容是剪贴板里的，不是用户打的字，记下来等于把
-    /// 剪贴板（可能是密码、聊天记录）抄进 `input-log.jsonl`。序号照旧往前走，撤销条目的 `of` 不断。
-    pub(super) fn log_commit(&mut self, keys: &str, text: &str, source: InputSource) -> u64 {
-        self.record_exposures();
-        self.flush_passthrough();
-        self.log_sequence += 1;
-        let snapshot = self.last_query.borrow().clone().unwrap_or_default();
-        // 剪贴板带来的上屏不进日志：内容是用户复制的，不是打的字。序号照旧往前走。
-        let from_clipboard = snapshot.clipboard && source == InputSource::Shortcut;
-        let index = snapshot.candidates.iter().position(|c| c == text);
-        let ms = self
-            .composition_started
-            .map_or(0, |started| started.elapsed().as_millis() as u64);
-        if !from_clipboard {
-            self.logger.record(InputLogEntry::Commit(CommitEntry {
-                id: self.log_sequence,
-                scope: snapshot.scope,
-                keys: keys.to_owned(),
-                pinyin: snapshot.pinyin,
-                corrected: snapshot.corrected,
-                text: text.to_owned(),
-                source,
-                index,
-                top: snapshot
-                    .candidates
-                    .into_iter()
-                    .take(LOGGED_CANDIDATES)
-                    .collect(),
-                scheme: self.scheme_key(),
-                english: self.english_mode,
-                rescored: snapshot.rescored,
-                choice: snapshot.choice,
-                app: self.application.clone(),
-                pages: self.page_turns,
-                ms,
-            }));
-        }
-        self.committed_since_break = true;
-        self.page_turns = 0;
-        if let Some(before) = self.retype_snapshot.take() {
-            let after = self.composition.scope();
-            if before != after {
-                self.logger.record(InputLogEntry::Retype {
-                    before,
-                    after: after.to_owned(),
-                    of: self.log_sequence,
-                });
-            }
-        }
-        self.log_sequence
-    }
-
     /// 用户要求删掉一个候选（修饰键 + 数字）：中文词、云端词与整句交给 Learner 删用户词、清学习（整句选过会记进
     /// 选择记录、合成用户词），不超过 6 字的短整句再清掉它内部相邻两词的转移；
     /// 英文词连同个人英文词一起删；快捷候选、emoji 没什么可删。删完缓存作废，它也不再当下一个词的上文。
@@ -360,11 +305,10 @@ impl Engine {
         })
     }
 
-    /// 把学习数据与输入日志落盘。壳在停用输入法时调，激活期间也可以定时调（进程被杀时少丢）：
+    /// 把学习数据落盘。壳在停用输入法时调，激活期间也可以定时调（进程被杀时少丢）：
     /// 落盘不改学习状态，所以不像 [`Self::learner_mut`] 那样作废格子缓存。
     pub fn flush_learning(&mut self) {
         self.learner.flush();
-        self.logger.flush();
         self.meter.flush();
         self.vocabulary.flush();
         self.translator.flush();

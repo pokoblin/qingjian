@@ -8,6 +8,8 @@ mod clipboard;
 mod cloud;
 mod contacts;
 mod expression;
+#[cfg(target_os = "android")]
+mod lazy_log_file;
 mod logging;
 mod mobile;
 mod operations;

@@ -61,7 +61,7 @@ Qingjian isn't published in any package manager yet.
 ## Data and privacy
 
 - **No account, no telemetry, no servers of our own.**
-- Pinyin conversion, the dictionary, local models and habit learning all run on your device; input volume and vocabulary records stay on this machine too. The input log can be turned off or cleared in Settings.
+- Pinyin conversion, the dictionary, local models and habit learning all run on your device; input volume and vocabulary records stay on this machine too.
 - Update checks ask the website for the release list and can be turned off in Settings.
 - **AI services are off by default.** Once on, Qingjian sends your current input and nearby text directly to the provider you configure yourself, never through Qingjian; nothing is ever sent from password fields.
 

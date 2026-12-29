@@ -224,7 +224,7 @@ final class AppStore: ObservableObject {
         // 数据 & 关于
         SearchItem(title: "导出数据备份", note: "打包个人词频、生词本、统计与常用语为 ZIP", route: .data, pageTitle: "数据"),
         SearchItem(title: "清空学习数据", note: "清空输入习惯或生词本", route: .data, pageTitle: "数据"),
-        SearchItem(title: "详细诊断日志与导出", note: "开启排查日志并导出脱敏报告", route: .data, pageTitle: "数据"),
+        SearchItem(title: "诊断日志与导出", note: "开启排查日志并导出脱敏报告", route: .data, pageTitle: "数据"),
         SearchItem(title: "关于青简", note: "版本号、本地优先隐私说明与 GPL-3.0 开源许可", route: .about, pageTitle: "关于"),
     ]
 

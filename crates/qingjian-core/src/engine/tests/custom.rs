@@ -1,4 +1,5 @@
 use super::*;
+use crate::engine::commit::InputSource;
 use crate::{CandidateLayout, CustomPhrase};
 
 fn phrase(code: &str, weight: u32, text: &str) -> CustomPhrase {
@@ -250,7 +251,7 @@ fn english_mode_hides_phrases_with_chinese_text() {
 }
 
 #[test]
-fn custom_only_query_preserves_raw_preedit_and_logs_custom_source() {
+fn custom_only_query_preserves_raw_preedit_and_reports_custom_source() {
     let mut e = engine();
     e.set_custom_phrases(vec![phrase("ii", 3, "目标")]).unwrap();
     e.set_input("ii");

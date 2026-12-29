@@ -61,7 +61,7 @@ Qingjian aún no está publicado en ningún gestor de paquetes.
 ## Datos y privacidad
 
 - **Sin cuenta, sin telemetría, sin servidores propios.**
-- La conversión de pinyin, el diccionario, los modelos locales y el aprendizaje de tus hábitos se ejecutan en tu dispositivo; el volumen escrito y el registro de vocabulario también se quedan en este equipo. El registro de entrada se puede desactivar o borrar en los ajustes.
+- La conversión de pinyin, el diccionario, los modelos locales y el aprendizaje de tus hábitos se ejecutan en tu dispositivo; el volumen escrito y el registro de vocabulario también se quedan en este equipo.
 - La búsqueda de actualizaciones pide la lista de versiones al sitio web y se puede desactivar en los ajustes.
 - **Los servicios de IA están desactivados por defecto.** Si los activas, Qingjian envía tu entrada actual y el texto cercano directamente al proveedor que tú mismo configures, sin pasar por Qingjian; nunca se envía nada desde campos de contraseña.
 

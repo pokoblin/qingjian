@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use super::UserDirs;
 
 /// 记录类的文件：生词本 `user-vocab.tsv` 也是 `user` 开头，但它是记录，不是学习数据，要先于学习数据认。
-const RECORD_FILES: [&str; 9] = [
+const RECORD_FILES: [&str; 8] = [
     "user-vocab.tsv",
     "vocab-log.tsv",
     "usage-hourly.tsv",
@@ -17,7 +17,6 @@ const RECORD_FILES: [&str; 9] = [
     "api-usage.json",
     "api-usage-hourly.tsv",
     "api-usage.lock",
-    "input-log.jsonl",
 ];
 
 const CACHE_FILES: [&str; 2] = ["dict-index.json", "update.json"];

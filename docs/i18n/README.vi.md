@@ -61,7 +61,7 @@ Qingjian hiện chưa có trên bất kỳ trình quản lý gói nào.
 ## Dữ liệu và quyền riêng tư
 
 - **Không cần tài khoản, không gửi số liệu thống kê, không có máy chủ riêng.**
-- Chuyển đổi pinyin, từ điển, mô hình cục bộ và việc học thói quen gõ đều chạy trên thiết bị của bạn; lượng chữ đã gõ và nhật ký từ vựng cũng chỉ lưu trên máy này. Nhật ký nhập có thể tắt hoặc xóa trong phần cài đặt.
+- Chuyển đổi pinyin, từ điển, mô hình cục bộ và việc học thói quen gõ đều chạy trên thiết bị của bạn; lượng chữ đã gõ và nhật ký từ vựng cũng chỉ lưu trên máy này.
 - Kiểm tra cập nhật sẽ hỏi website danh sách phiên bản, có thể tắt trong phần cài đặt.
 - **Dịch vụ AI mặc định tắt.** Khi bật, Qingjian gửi nội dung đang nhập và văn bản xung quanh trực tiếp đến nhà cung cấp do chính bạn cấu hình, không đi qua Qingjian; không bao giờ gửi gì từ ô mật khẩu.
 

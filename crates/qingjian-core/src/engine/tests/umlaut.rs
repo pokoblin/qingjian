@@ -1,4 +1,4 @@
-//! 拼音行按汉语拼音写 ü：l、n 后写 `ü`（`lve` → `lüe`），j、q、x、y 后写 `u`（`qv` → `qu`）；上屏、学习与输入日志仍是敲法。
+//! 拼音行按汉语拼音写 ü：l、n 后写 `ü`（`lve` → `lüe`），j、q、x、y 后写 `u`（`qv` → `qu`）；上屏与学习仍是敲法。
 
 use super::*;
 
@@ -62,42 +62,30 @@ fn rest_after_the_cursor_is_spelled_too() {
 }
 
 #[test]
-fn commit_log_and_raw_text_keep_the_typed_spelling() {
-    let entries = Arc::new(Mutex::new(Vec::new()));
-    let mut engine = umlaut_engine().with_input_logger(Box::new(MemoryLogger(entries.clone())));
+fn reading_and_raw_text_keep_the_typed_spelling() {
+    let mut engine = umlaut_engine();
     engine.set_input("celve");
     let first = engine.query().unwrap().candidates.items[0].clone();
     assert_eq!(first.syllables, ["ce", "lve"]);
+    assert_eq!(
+        engine.last_query.borrow().as_ref().unwrap().pinyin,
+        "ce'lve"
+    );
     assert_eq!(engine.commit(&first), "策略");
-    {
-        let entries = entries.lock().unwrap();
-        let InputLogEntry::Commit(commit) = &entries[0] else {
-            panic!("expected a commit");
-        };
-        assert_eq!(commit.pinyin, "ce'lve");
-    }
-
     engine.set_input("nvhai");
     assert_eq!(engine.take_raw(), "nvhai");
 }
 
 #[test]
-fn nine_key_pinyin_line_is_spelled_but_logged_as_read() {
-    let entries = Arc::new(Mutex::new(Vec::new()));
-    let mut engine = umlaut_engine().with_input_logger(Box::new(MemoryLogger(entries.clone())));
+fn nine_key_pinyin_line_is_spelled_but_kept_as_read() {
+    let mut engine = umlaut_engine();
     engine.set_nine_key(true);
     // 5 = jkl、8 = tuv：这本词库里 58 只读得通 lv（略 lve 的前缀）
     engine.set_input("58");
     let query = engine.query().unwrap();
     assert_eq!(query.candidates.items[0].text, "略");
     assert_eq!(query.marked_text(), "lü");
-    let first = query.candidates.items[0].clone();
-    engine.commit(&first);
-    let entries = entries.lock().unwrap();
-    let InputLogEntry::Commit(commit) = &entries[0] else {
-        panic!("expected a commit");
-    };
-    assert_eq!(commit.pinyin, "lv");
+    assert_eq!(engine.last_query.borrow().as_ref().unwrap().pinyin, "lv");
 }
 
 #[test]

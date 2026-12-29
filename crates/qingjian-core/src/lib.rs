@@ -64,12 +64,11 @@ pub use email::{EmailCompletion, email_completions};
 pub use emoji::{EmojiTable, skin_tone_variants};
 pub use engine::{
     AnnotationReport, AuxCodeMode, AuxSegment, BOOKS, Backspace, Book, CharTable, ChoiceModel,
-    ChoiceNote, ChoiceProfile, ChoiceScore, ChoiceTier, CloudWord, CommitEntry,
-    DEFAULT_AUX_CODE_KEY, DEFAULT_AUX_GATHER_KEY, ENGLISH_CANDIDATES_MAX, Encounter, Engine,
-    EngineSession, FRESH_UNTIL, FilledGloss, Forgotten, GlossFiller, INPUT_LOG_VERSION,
-    InputLogEntry, InputLogger, InputSource, Learner, LevelCount, MarkedKind, MarkedSegment,
-    ModeKeys, NEURAL_MARGIN, NEURAL_WEIGHT, NoGlossFiller, NoInputLogger, NoLearner, NoPredictor,
-    NoTranslator, NoUsageMeter, NoVocabularyTracker, Prediction, PredictionKind, PredictionPolicy,
+    ChoiceProfile, ChoiceScore, ChoiceTier, CloudWord, DEFAULT_AUX_CODE_KEY,
+    DEFAULT_AUX_GATHER_KEY, ENGLISH_CANDIDATES_MAX, Encounter, Engine, EngineSession, FRESH_UNTIL,
+    FilledGloss, Forgotten, GlossFiller, Learner, LevelCount, MarkedKind, MarkedSegment, ModeKeys,
+    NEURAL_MARGIN, NEURAL_WEIGHT, NoGlossFiller, NoLearner, NoPredictor, NoTranslator,
+    NoUsageMeter, NoVocabularyTracker, Prediction, PredictionKind, PredictionPolicy,
     PredictionRequest, Predictor, QUESTION_PREFIX, Query, RESCORE_CONTEXT_CHARS, RESCORE_DEBOUNCE,
     RESCORE_MAX_WAIT, RESCORE_POLL_INTERVAL, RawPreedit, SkippedDelta, SurroundingText, Timings,
     Translator, Usage, UsageMeter, UsageSummary, VocabularySummary, VocabularyTracker, Wake,

@@ -139,7 +139,6 @@ impl Engine {
                 .partial_cmp(&rescored(a))
                 .unwrap_or(std::cmp::Ordering::Equal)
         });
-        self.last_rescored.set(true);
     }
 
     /// 不经词图，让模型直接按整段按键生成整句，最好的在前。

@@ -105,7 +105,7 @@ fn general_and_shortcut_sections_parse() {
         qingjian_core::TraditionalVariant::Off
     );
     assert_eq!(config.general.shuangpin(), None);
-    assert_eq!(config.general.log_level, LogLevel::Info);
+    assert_eq!(config.general.log_level, LogLevel::Off);
     assert_eq!(config.shortcut.mode.expression, 'i');
     assert_eq!(config.shortcut.mode.question, 'u');
     // 译词修饰键缺省分平台（Windows 是 Ctrl 系，其余 Option 系，见 shortcut.rs），断言跟着 Default 走

@@ -111,12 +111,6 @@
 
 ## 怎么复现
 
-```bash
-cp ~/Library/Application\ Support/Qingjian/records/input-log.jsonl /tmp/frozen.jsonl
-# 配置副本里把 [predict] enabled 改成 false
-cargo build --release -p qingjian-cli
-printf '\nlambda=0.75\nsubstitute=5.5\n' > /tmp/settings.txt
-tools/eval/sweep.sh /tmp/frozen.jsonl /tmp/config.replay.toml /tmp/settings.txt /tmp/sweep.tsv
-```
+输入日志、`--replay` 与 `tools/eval/sweep.sh` 都已移除，这一轮复现不了；现在扫常数用 `--eval-text <句子集> --tune 名=值`。当时的步骤见 git 历史。
 
 同一份冻结日志、同一个二进制才能比；日志是活的，改了尺子（比如原样上屏进学习）要连缺省一起重跑。

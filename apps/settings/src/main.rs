@@ -25,6 +25,7 @@ mod vocabulary;
 use std::path::PathBuf;
 
 use bamboo_slip::{WindowOptions, run_window};
+use qingjian_platform::{Config, LogLevel};
 
 use settings::Settings;
 use system::paths;
@@ -38,12 +39,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     result
 }
 
-/// 日志同时写 stderr 与输入法日志目录下的 `qingjian-settings.<日期>.log`（留 7 天）：Windows 上没有控制台，打不开时看这个文件。
+/// 配置里的运行日志级别；开窗口之前就要用，所以单独读一次。`--png` 截图不碰真配置，按不写算。
+fn log_level() -> LogLevel {
+    let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|arg| arg == "--png") {
+        return LogLevel::Off;
+    }
+    let given = args.iter().skip_while(|arg| *arg != "--config").nth(1);
+    given
+        .map(PathBuf::from)
+        .or_else(paths::config_path)
+        .and_then(|path| Config::load(&path).ok())
+        .map_or(LogLevel::Off, |config| config.general.log_level)
+}
+
+/// 日志写 stderr；`[general] log_level` 开着时同时写输入法日志目录下的 `qingjian-settings.<日期>.log`（留 7 天）：
+/// Windows 上没有控制台，打不开时看这个文件。
 fn init_logging() {
     use tracing_subscriber::fmt::writer::MakeWriterExt;
     let filter = tracing_subscriber::EnvFilter::try_from_default_env()
         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info"));
-    let file = paths::log_dir().and_then(|dir| {
+    let directory = (log_level() != LogLevel::Off)
+        .then(paths::log_dir)
+        .flatten();
+    let file = directory.and_then(|dir| {
         tracing_appender::rolling::Builder::new()
             .rotation(tracing_appender::rolling::Rotation::DAILY)
             .filename_prefix("qingjian-settings")

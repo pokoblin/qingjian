@@ -11,7 +11,7 @@ import java.io.File
 /**
  * 应用日志：Kotlin 这边的事件与没接住的异常经 Rust 写进 `files/logs/`，和引擎的日志同一份文件，
  * 设置里「打包日志」交的就是这个目录。另外每次起来补记上次进程是怎么没的（Android 11 起系统才给）。
- * 缺省不记打的字；开了详细日志引擎的 debug 也进文件，见 `apps/android/core/src/jni/logging.rs`。
+ * 缺省什么都不写；开了「运行日志」才写，引擎的 debug（会带上打的字）也进文件，见 `apps/android/core/src/jni/logging.rs`。
  */
 object AppLog {
     private const val TAG = "qingjian"
@@ -37,7 +37,8 @@ object AppLog {
             previous?.uncaughtException(thread, error)
         }
         info("app start: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
-        recordExitReasons(context)
+        // 关着时不看，免得把没记下来的条目标成看过
+        if (verbose(context)) recordExitReasons(context)
     }
 
     fun verbose(context: Context): Boolean = prefs(context).getBoolean(KEY_VERBOSE, false)

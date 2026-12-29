@@ -21,7 +21,7 @@ The top of 设置 → 统计 (Settings → Statistics) has two tabs, 输入 (Typ
 
 Speed, first-choice rate, right first time and keystrokes have been recorded only since 0.2.2; earlier records only have character counts.
 
-Statistics are just numbers, recorded by hour on your device, and are unrelated to the input log: they remain after you turn off or clear the input log. Each commit is recorded on the spot, so earlier records aren't lost even if the input method is force-quit or the computer shuts down suddenly.
+Statistics are just numbers, recorded by hour on your device. Each commit is recorded on the spot, so earlier records aren't lost even if the input method is force-quit or the computer shuts down suddenly.
 
 ## Vocabulary
 

@@ -26,11 +26,11 @@ use objc2_app_kit::{NSPasteboard, NSPasteboardTypeString};
 use objc2_foundation::{NSProcessInfo, NSRect, NSString};
 use qingjian_core::{
     Candidate, CandidateKind, Cell, CloudWord, EmojiTable, Engine, FuzzyRules, Language, ModeKeys,
-    NoGlossFiller, NoInputLogger, NoPredictor, NoTranslator, Prediction, Sense, TelexComposer,
-    Translation, Translator,
+    NoGlossFiller, NoPredictor, NoTranslator, Prediction, Sense, TelexComposer, Translation,
+    Translator,
 };
 use qingjian_dictionary::{Dictionary, WordList};
-use qingjian_learning::{FrequencyLearner, InputLog, PanelUsage, UsageStats, VocabularyBook};
+use qingjian_learning::{FrequencyLearner, PanelUsage, UsageStats, VocabularyBook};
 use qingjian_lm::LanguageModelFiles;
 use qingjian_platform::extra_dictionaries;
 use qingjian_platform::logs::CompositionTrace;
@@ -187,9 +187,6 @@ pub struct Host {
 
     /// 候选窗口顶行显示的一句临时状态（删了什么词），下一次查询就没了。
     pub status: Option<String>,
-
-    /// 输入日志是否在记（配置 `[general] input_log`），换了才重开文件。
-    input_log_enabled: Option<bool>,
 
     /// 翻译选中文字的快捷键（配置 `[shortcut] translate_selection`）。
     pub translate_keys: KeyCombo,

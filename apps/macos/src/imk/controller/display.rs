@@ -342,15 +342,9 @@ impl QingjianInputController {
         let turned = host::with(|h| {
             // 矩阵展开着：翻页键默认一次翻一屏（开了 `[general] grid_page_keys_by_row` 时逐行移动）；开了「翻页键展开」（`[general] grid_page_keys`）时单行先展开、高亮移到上 / 下一行
             if h.session.grid.is_none() && h.page_keys_expand() {
-                let before = h.session.highlighted;
-                // 展开本身也要重画，但高亮没挪就不算翻过页
-                let redraw = h.session.move_rows(delta);
-                if h.session.highlighted != before {
-                    h.engine.note_page_turn();
-                }
-                return redraw;
+                return h.session.move_rows(delta);
             }
-            let turned = if h.session.grid.is_some() {
+            if h.session.grid.is_some() {
                 if h.grid_page_keys_by_row {
                     h.session.move_rows(delta)
                 } else {
@@ -358,11 +352,7 @@ impl QingjianInputController {
                 }
             } else {
                 h.session.turn_page(delta)
-            };
-            if turned {
-                h.engine.note_page_turn();
             }
-            turned
         })
         .unwrap_or(false);
         if turned {

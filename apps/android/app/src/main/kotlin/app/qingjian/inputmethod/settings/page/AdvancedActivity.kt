@@ -16,10 +16,10 @@ import java.util.zip.ZipOutputStream
 import kotlin.concurrent.thread
 
 /**
- * 高级页（PC 设置程序的「高级」改成手机的样子）：不露文件路径，有「导出数据」「清空学习数据」与日志（打包、详细日志）。
+ * 高级页（PC 设置程序的「高级」改成手机的样子）：不露文件路径，有「导出数据」「清空学习数据」与日志（打包、运行日志）。
  * 导出与打包日志都用系统的「存到哪里」（SAF `ACTION_CREATE_DOCUMENT`）存一个 zip，数据打包哪些文件由 Rust 侧定，
  * 日志见 [LogPack]；清空问两次。
- * PC 的配置文件编辑与输入日志开关不做。
+ * PC 的配置文件编辑不做。
  */
 class AdvancedActivity : PageActivity() {
     override val title = R.string.page_advanced

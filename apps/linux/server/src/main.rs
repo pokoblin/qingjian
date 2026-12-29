@@ -8,8 +8,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     use qingjian_linux_server::{
         AssemblySpec, LanguageModelFiles, ModelDirs, Router, RouterConfig, assembly,
     };
+    use qingjian_platform::logs::secrets::MaskingWriter;
     use qingjian_platform::pronunciations::ENGLISH_PRONUNCIATIONS_FILE;
-    use qingjian_platform::{Config, UserDirs};
+    use qingjian_platform::{Config, LogLevel, UserDirs};
     use std::path::PathBuf;
     if std::env::args().any(|arg| arg == "--version") {
         println!("qingjian-linux-server {}", env!("CARGO_PKG_VERSION"));
@@ -21,19 +22,25 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     Config::write_template_if_missing(&config_path)?;
     let config = Config::load(&config_path)?;
-    std::fs::create_dir_all(paths::log_dir())?;
-    let appender = tracing_appender::rolling::RollingFileAppender::builder()
-        .rotation(tracing_appender::rolling::Rotation::DAILY)
-        .filename_prefix("server")
-        .filename_suffix("log")
-        .max_log_files(7)
-        .build(paths::log_dir())?;
-    let (writer, _guard) = tracing_appender::non_blocking(appender);
-    tracing_subscriber::fmt()
-        .with_env_filter("info")
-        .with_ansi(false)
-        .with_writer(writer)
-        .init();
+    // guard 要活到进程结束，否则缓冲的日志不落盘；`[general] log_level` 是 off 时目录与文件都不建
+    let _log_guard = if config.general.log_level == LogLevel::Off {
+        None
+    } else {
+        std::fs::create_dir_all(paths::log_dir())?;
+        let appender = tracing_appender::rolling::RollingFileAppender::builder()
+            .rotation(tracing_appender::rolling::Rotation::DAILY)
+            .filename_prefix("server")
+            .filename_suffix("log")
+            .max_log_files(7)
+            .build(paths::log_dir())?;
+        let (writer, guard) = tracing_appender::non_blocking(MaskingWriter::new(appender));
+        tracing_subscriber::fmt()
+            .with_env_filter(config.general.log_level.key())
+            .with_ansi(false)
+            .with_writer(writer)
+            .init();
+        Some(guard)
+    };
     let root = paths::resource_root().ok_or("product resources missing; set QINGJIAN_RESOURCES")?;
     let dictionary = std::env::var_os("QINGJIAN_DICT")
         .map(PathBuf::from)
@@ -65,7 +72,6 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         dictionaries: config.dictionaries.clone(),
         blocked_words: config.blocked_words.clone(),
         user: Some(user.clone()),
-        input_log: config.general.input_log,
         ..AssemblySpec::new(dictionary)
     };
     let mut engine = match assembly::assemble(&spec) {
@@ -107,7 +113,6 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     engine.set_chinese_glossary(qingjian_platform::load_chinese_glossary(&config_path));
     let usage_path = user.records().join(qingjian_predict::API_USAGE_FILE);
     assembly::attach_cloud(&mut engine, &config.predict, Some(usage_path));
-    engine.log_session(env!("CARGO_PKG_VERSION"), "linux");
     let mut router = Router::new(engine, RouterConfig::from(&config));
     router.configure_local_model(
         ModelDirs {

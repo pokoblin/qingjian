@@ -50,6 +50,7 @@ vertical = "Dọc"
 horizontal = "Ngang"
 
 [log_level]
+off = "Tắt"
 info = "Ngắn gọn (info)"
 debug = "Chi tiết (debug)"
 

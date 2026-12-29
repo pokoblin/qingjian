@@ -1,6 +1,6 @@
 # qingjian-cli
 
-青简 Core 的命令行壳：不依赖任何平台 API，用来查候选、看排序、量性能、回放评测。改 Core 的任何东西都先在这里验证，再去碰输入法。
+青简 Core 的命令行壳：不依赖任何平台 API，用来查候选、看排序、量性能、评测整句。改 Core 的任何东西都先在这里验证，再去碰输入法。
 
 ```bash
 cargo run --release -p qingjian-cli -- kaifa            # 查一个拼音
@@ -8,7 +8,7 @@ cargo run --release -p qingjian-cli -- kaifa nihao      # 查几个
 cargo run --release -p qingjian-cli                     # 交互模式
 ```
 
-性能相关的（`--typing`、`--replay`）一律用 `--release`，debug 构建慢十倍以上，数字没有意义。
+性能相关的（`--typing`）一律用 `--release`，debug 构建慢十倍以上，数字没有意义。
 
 ## 数据文件
 
@@ -18,7 +18,7 @@ cargo run --release -p qingjian-cli                     # 交互模式
 | 参数 | 作用 |
 |---|---|
 | `--dict <路径>` | 主词库（`.qj` 或 TSV） |
-| `--extra-dict <路径>` | 附加词库，可给多个，与主词库一起查；领域词库在 `data/generated/dicts/*.qj`（输入法缺省只开 `idioms`，回放要对齐就带上它） |
+| `--extra-dict <路径>` | 附加词库，可给多个，与主词库一起查；领域词库在 `data/generated/dicts/*.qj`（输入法缺省只开 `idioms`） |
 | `--glossary <路径>` | 学习语言的释义表 |
 | `--language en\|ja\|es\|vi` | 学习语言（也可用环境变量 `QINGJIAN_LEARNING_LANGUAGE`） |
 | `--english <路径>` | 英文词表（中英混输、英文模式候选） |
@@ -58,21 +58,6 @@ cargo run --release -p qingjian-cli                     # 交互模式
 ```bash
 cargo run --release -p qingjian-cli -- --typing jintianwanshangwomenquchifan
 ```
-
-## 回放评测：`--replay`
-
-读输入法记的输入日志（`~/Library/Application Support/Qingjian/records/input-log.jsonl`，每次上屏一行），把每行当时的键重新喂给引擎，看现在的排序会不会把当时选的词放在首选：
-
-```bash
-cargo run --release -p qingjian-cli -- --replay ~/Library/Application\ Support/Qingjian/records/input-log.jsonl --misses 20
-```
-
-- 按来源（词 / 整句 / 英文 / 其他）算首选命中率、前五命中率、平均名次、不在候选里的条数；云端词、云端整句、原样上屏、译词不评分只计数。
-- 只在内存里学习，不写任何文件；按日志顺序回放，命中的候选照样上屏让上文往前走。
-- 加 `--user-dict …/user.tsv` 就带上现有的学习数据（回放分支不落盘）。不带是「冷引擎」，量的是词库与模型本身；带上量的是实际体验，两者之差是学习功能的贡献。
-- `--misses N` 打印前 N 条没命中首选的例子（作用域、当时选的、现在的前三）。
-
-排序、整句、纠错的任何改动，改前改后各跑一次比差值。
 
 ## 日志
 
